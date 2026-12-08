@@ -124,6 +124,15 @@ Collectibles.List = ({
 		Blurb = "Bag for life. Currently stuck in a tree.",
 		Visual = { Builder = "Blob", Primary = { 60, 120, 230 }, Scale = 0.6 },
 	},
+	{
+		Id = "ayres_doughnut",
+		Name = "Ayres Jam Doughnut",
+		Rarity = "Common",
+		Price = 35,
+		Income = 1,
+		Blurb = "Still warm from Evelina Road. Sugar everywhere.",
+		Visual = { Builder = "Disk", Primary = { 205, 150, 90 }, Secondary = RED, Accent = WHITE, Scale = 0.6 },
+	},
 
 	-- ───────────── Uncommon ─────────────
 	{
@@ -189,6 +198,33 @@ Collectibles.List = ({
 		Blurb = "Lost the fight with Nunhead Lane.",
 		Visual = { Builder = "Umbrella", Primary = { 40, 40, 120 }, Secondary = GREY, Scale = 1 },
 	},
+	{
+		Id = "barber_pole",
+		Name = "Nunhead Lane Barber Pole",
+		Rarity = "Uncommon",
+		Price = 120,
+		Income = 4,
+		Blurb = "Spins all day. Nobody knows who switches it on.",
+		Visual = { Builder = "Tower", Primary = RED, Secondary = WHITE, Accent = BLUE, Scale = 0.9 },
+	},
+	{
+		Id = "bambuni_olives",
+		Name = "Bambuni Olive Jar",
+		Rarity = "Uncommon",
+		Price = 140,
+		Income = 5,
+		Blurb = "Deli-counter olives. Dangerously moreish.",
+		Visual = { Builder = "Cup", Primary = GREEN, Secondary = { 60, 90, 40 }, Accent = CREAM, Scale = 0.8 },
+	},
+	{
+		Id = "sopers_cod",
+		Name = "Soper's Fresh Cod",
+		Rarity = "Uncommon",
+		Price = 160,
+		Income = 5,
+		Blurb = "F.C. Soper, fishmonger since 1897. On ice, looking smug.",
+		Visual = { Builder = "Blob", Primary = { 200, 205, 215 }, Secondary = { 80, 90, 110 }, Accent = DARK, Scale = 0.9 },
+	},
 
 	-- ───────────── Rare ─────────────
 	{
@@ -245,6 +281,33 @@ Collectibles.List = ({
 		Blurb = "Rules every bin from Nunhead to Brockley.",
 		Visual = { Builder = "Animal", Primary = ORANGE, Secondary = CREAM, Accent = DARK, Scale = 1.3, Crown = true },
 	},
+	{
+		Id = "skehans_sign",
+		Name = "Skehans Pub Sign",
+		Rarity = "Rare",
+		Price = 900,
+		Income = 28,
+		Blurb = "Thai food out the back, Guinness out the front.",
+		Visual = { Builder = "Sign", Primary = { 30, 80, 40 }, Secondary = GOLD, Accent = CREAM, Scale = 1.1 },
+	},
+	{
+		Id = "waverley_arms",
+		Name = "The Waverley Arms",
+		Rarity = "Rare",
+		Price = 1000,
+		Income = 30,
+		Blurb = "Corner pub, quiz night, dog in the window.",
+		Visual = { Builder = "Building", Primary = { 160, 60, 50 }, Secondary = CREAM, Accent = DARK, Scale = 1.2 },
+	},
+	{
+		Id = "nunhead_library",
+		Name = "Nunhead Library",
+		Rarity = "Rare",
+		Price = 1100,
+		Income = 32,
+		Blurb = "Red brick, 1896. Shush.",
+		Visual = { Builder = "Building", Primary = { 150, 70, 55 }, Secondary = { 230, 220, 200 }, Accent = GREEN, Scale = 1.3 },
+	},
 
 	-- ───────────── Epic ─────────────
 	{
@@ -292,6 +355,24 @@ Collectibles.List = ({
 		Blurb = "The nun that named the whole neighbourhood.",
 		Visual = { Builder = "Sign", Primary = DARK, Secondary = GOLD, Accent = CREAM, Scale = 1.3 },
 	},
+	{
+		Id = "martyrs_obelisk",
+		Name = "Scottish Martyrs' Obelisk",
+		Rarity = "Epic",
+		Price = 4500,
+		Income = 135,
+		Blurb = "Thirty-three feet of granite for five men who wanted the vote.",
+		Visual = { Builder = "Tower", Primary = { 120, 120, 125 }, Secondary = { 90, 90, 95 }, Accent = GOLD, Scale = 1.8 },
+	},
+	{
+		Id = "station_footbridge",
+		Name = "Nunhead Station Footbridge",
+		Rarity = "Epic",
+		Price = 5000,
+		Income = 150,
+		Blurb = "Platform 2 to platform 1 by way of the sky.",
+		Visual = { Builder = "Gate", Primary = { 60, 110, 70 }, Secondary = GREY, Accent = WHITE, Scale = 1.7 },
+	},
 
 	-- ───────────── Legendary ─────────────
 	{
@@ -329,6 +410,15 @@ Collectibles.List = ({
 		Income = 700,
 		Blurb = "Correct twice a day, which beats the trains.",
 		Visual = { Builder = "Tower", Primary = { 150, 100, 70 }, Secondary = CREAM, Accent = DARK, Scale = 1.8 },
+	},
+	{
+		Id = "st_pauls_view",
+		Name = "View of St Paul's",
+		Rarity = "Legendary",
+		Price = 25000,
+		Income = 800,
+		Blurb = "Through the cemetery trees: the dome, framed just for you.",
+		Visual = { Builder = "Disk", Primary = { 230, 230, 240 }, Secondary = { 120, 140, 110 }, Accent = GOLD, Scale = 1.9 },
 	},
 
 	-- ───────────── Mythic ─────────────

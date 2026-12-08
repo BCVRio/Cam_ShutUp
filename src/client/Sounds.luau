@@ -84,14 +84,30 @@ function Sounds.init()
 	group.Volume = 1
 	group.Parent = SoundService
 
-	local musicId = Assets.soundId("MusicMain")
-	if musicId then
+	-- Music: alternate the two beds (Evelina Road by day, Cemetery Nights) as a playlist.
+	local playlist = {}
+	for _, key in { "MusicMain", "MusicNight" } do
+		local id = Assets.soundId(key)
+		if id then
+			table.insert(playlist, id)
+		end
+	end
+	if #playlist > 0 then
 		local m = Instance.new("Sound")
 		m.Name = "Music"
-		m.SoundId = musicId
-		m.Looped = true
+		m.SoundId = playlist[1]
+		m.Looped = #playlist == 1
 		m.Volume = 0.22
 		m.Parent = SoundService
+		local track = 1
+		m.Ended:Connect(function()
+			if not musicEnabled then
+				return
+			end
+			track = track % #playlist + 1
+			m.SoundId = playlist[track]
+			m:Play()
+		end)
 		m:Play()
 		music = m
 	end

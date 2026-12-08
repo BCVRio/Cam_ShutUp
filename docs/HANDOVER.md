@@ -63,11 +63,19 @@ Test > Add Clients.
 
 ## What is NOT done
 
-1. Upload audio/images: `python scripts/upload_assets.py` with
-   `ROBLOX_API_KEY` and `ROBLOX_USER_ID` set, then
-   `python scripts/sync_assets.py`, commit, push.
+1. Upload audio/images: run the **Upload Assets** workflow on this branch
+   (Actions tab). It runs `scripts/upload_assets.py` with the CI key and owner
+   id 3073416219, then commits the ids into `assets/manifest.json` and
+   `src/shared/Assets.luau`. Audio quota is 10 uploads per 30 days until the
+   account is ID verified (100 after), so the 12 audio files may need two runs
+   a month apart, or ID verification. Then Build & Publish with publish ticked.
 2. Import `assets/models/*.glb` with Studio's 3D Importer, put the resulting
    mesh asset ids into `assets/manifest.json`, run `sync_assets.py`, commit.
+
+## Money
+
+docs/MONETISATION.md: how DevEx pays out, what to sell (cash packs, VIP pass),
+Premium Payouts, and the two kinds of advertising.
 
 ## Ideas for after launch
 
