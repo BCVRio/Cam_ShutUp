@@ -287,6 +287,14 @@ function PlotService.assign(player: Player): Plot?
 			plotByPlayer[player] = plot
 			plot.Model:SetAttribute("OwnerUserId", player.UserId)
 			plot.SignLabel.Text = string.upper(player.DisplayName) .. "'S GAFF"
+			local function vipSign()
+				if player:GetAttribute("VIP") == true then
+					plot.SignLabel.Text = "★ " .. string.upper(player.DisplayName) .. "'S GAFF ★"
+					plot.SignLabel.TextColor3 = Color3.fromRGB(255, 200, 40)
+				end
+			end
+			vipSign()
+			player:GetAttributeChangedSignal("VIP"):Connect(vipSign)
 			Remotes.get(Remotes.Names.PlotAssigned):FireClient(player, plot.Model, plot.Index)
 			for _, cb in assignedCallbacks do
 				task.spawn(cb, player, plot)

@@ -17,6 +17,11 @@ local PlotService = require(script.Parent.PlotService)
 
 local EconomyService = {}
 
+-- Set by MonetisationService.init (avoids a require cycle); VIP owners earn more.
+EconomyService.incomeMultiplier = function(_player: Player?): number
+	return 1
+end
+
 local cash: { [Player]: number } = {}
 local lifetimeEarned: { [Player]: number } = {}
 
@@ -101,7 +106,7 @@ function EconomyService.plotIncome(plot: PlotService.Plot): number
 			end
 		end
 	end
-	return total
+	return total * EconomyService.incomeMultiplier(plot.Owner)
 end
 
 function EconomyService.collect(player: Player): number
@@ -165,12 +170,13 @@ function EconomyService.start()
 		for _, plot in PlotService.getPlots() do
 			if plot.Owner then
 				local plotTotal = 0
+				local mult = EconomyService.incomeMultiplier(plot.Owner)
 				for _, slot in plot.Slots do
 					if slot.ItemId then
 						local item = Collectibles.get(slot.ItemId)
 						if item then
-							slot.Stored += item.Income * step
-							plotTotal += item.Income
+							slot.Stored += item.Income * mult * step
+							plotTotal += item.Income * mult
 							if refreshGui then
 								PlotService.refreshSlotGui(slot, slotLabel(slot))
 							end

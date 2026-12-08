@@ -17,6 +17,7 @@ local ConveyorService = require(script.Parent.ConveyorService)
 local LockService = require(script.Parent.LockService)
 local BatService = require(script.Parent.BatService)
 local DataService = require(script.Parent.DataService)
+local MonetisationService = require(script.Parent.MonetisationService)
 
 print(string.format("[%s] v%s starting", Config.GameName, Config.Version))
 
@@ -30,10 +31,12 @@ ConveyorService.start()
 LockService.init()
 BatService.init()
 DataService.init()
+MonetisationService.init()
 
 local function onPlayerAdded(player: Player)
 	local plot = PlotService.assign(player)
 	DataService.load(player)
+	MonetisationService.setup(player)
 
 	local function onCharacter(character: Model)
 		-- Wait for the rig to exist, then put them outside their gaff.

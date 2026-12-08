@@ -49,6 +49,15 @@ local Config = {
 		KnockbackForce = 55,
 	},
 
+	-- Robux products (ids from Creator Dashboard > Monetization; 0 = not set up yet)
+	Monetisation = {
+		Products = {
+			SmallPack = { Id = 3741605944, Name = "Nunhead Nest Egg", Cash = 5000, Blurb = "A tidy bundle of cash to get a gaff going." },
+			LargePack = { Id = 3741606065, Name = "Dulwich Money", Cash = 50000, Blurb = "Enough for something Legendary." },
+		},
+		VipPass = { Id = 2115132866, IncomeMultiplier = 2 },
+	},
+
 	-- Persistence
 	DataStoreName = "StealANunhead_v1",
 	AutosaveSeconds = 120,
