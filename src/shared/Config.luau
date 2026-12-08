@@ -20,9 +20,10 @@ local Config = {
 	-- Conveyor ("Evelina Road")
 	Conveyor = {
 		Length = 150,
-		Speed = 7, -- studs / second
+		Speed = 5, -- studs / second (slow enough to read a price and press E)
 		SpawnInterval = 2.4, -- seconds between spawns
 		MaxOnBelt = 14,
+		BuyRange = 14, -- studs: how far from an item its "Buy" prompt shows
 		-- Luck: chance multipliers applied to rarity weights as the server fills up,
 		-- so a busy server sees more rare spawns (keeps things exciting).
 		LuckPerPlayer = 0.06,

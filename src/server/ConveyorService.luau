@@ -55,6 +55,7 @@ local function spawnOne()
 	CollectibleFactory.setSubtext(model, Format.cash(def.Price), Palette.rgb(Rarity.get(def.Rarity).ColorRGB))
 
 	local startX = -Config.Conveyor.Length / 2 + 2
+	model:SetAttribute("Price", def.Price) -- BeltClient hides prompts the player can't afford
 	model:PivotTo(beltCFrameAt(startX, 0))
 	model.Parent = beltFolder
 
@@ -65,7 +66,7 @@ local function spawnOne()
 	prompt.ActionText = "Buy " .. Format.cash(def.Price)
 	prompt.ObjectText = def.Name .. "  •  " .. Format.income(def.Income)
 	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 11
+	prompt.MaxActivationDistance = Config.Conveyor.BuyRange
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = model.PrimaryPart
 

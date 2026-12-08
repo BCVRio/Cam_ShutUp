@@ -123,10 +123,22 @@ Any collectible with a mesh id uses the mesh instead of its part-built body (see
 `CollectibleFactory.build`). Entries with `aliases` share one mesh across several collectibles
 (all three foxes, both parakeets).
 
-## 3. First play-test checklist
+## 3. Play-test checklist
 
-* Open the experience in Studio, **Test > Local Server** with 2 players so you can steal from yourself.
-* Buy something, place it, collect, steal it back with the second player, whack them with the bat.
-* Lock the base and confirm the second player is blocked by the shield.
+Done on 2026-12-08 with a local server and two clients: everything below passed except
+persistence, which Studio can't test without API access. No script errors; the only Output
+noise is the DataStore "Studio access to APIs is not allowed" warning when a player joins.
+
+* Open the experience in Studio, **Test > Start Test Session > Server and Clients** (F7). In the
+  current Studio this starts the server with *no* clients: in the **Server** window use
+  **Test > Add Clients** twice to get Player1 and Player2 (each opens in its own window).
+* Buy something, place it, collect, steal it back with the second player (hold E on the
+  pedestal, 1.6s), whack them with the bat (press 1, click) so they drop it.
+* Lock the base and confirm the second player gets "That base is locked!".
 * Leave and rejoin: cash and pedestals should persist (needs *Enable Studio Access to API Services*
   in Game Settings > Security, or a real published server).
+* To end: **Test > End Session** in the Server window.
+
+Buying tip: "Buy" prompts only show on items you can afford (BeltClient hides the rest locally),
+so the prompt in front of you is always pressable. Belt speed and prompt range are
+`Config.Conveyor.Speed` and `Config.Conveyor.BuyRange`.
