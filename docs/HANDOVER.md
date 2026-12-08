@@ -44,7 +44,9 @@ the owner signed in to Studio and the Creator Dashboard:
 - To redeploy: run "Build & Publish" on this branch with `publish` ticked.
 - Team Create is OFF on the place and must stay off, or Open Cloud publishing
   fails with "Server is busy" (details in docs/DEPLOY.md). Close the place in
-  Studio before publishing from CI.
+  Studio before publishing from CI. Opening the experience from Studio's
+  start-page tile (and Manage Collaborators) switches Team Create back on, so
+  check the Live Collaborators panel's ⋯ menu after every Studio session.
 
 Studio notes: the sign-in screen renders blank to automated screenshots, so
 the owner signs in by hand. The built place opens in Studio empty (sky only)

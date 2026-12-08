@@ -59,7 +59,10 @@ turn it off: open the place in Studio, open the **Live Collaborators** window (c
 icon in the top-right toolbar; drag the panel out of the dock if its bottom edge is clipped), click
 the **⋯** button in its bottom-right corner, choose **Disable Team Create** and confirm. Then close
 the place before publishing. Anything that goes through Studio's *Manage Collaborators* dialog turns
-Team Create back on.
+Team Create back on, and so does **opening the experience from the tile on Studio's start page**
+(the Output then says "joined live editing session"). After any Studio session, check the Live
+Collaborators panel: if its ⋯ menu offers *Disable Team Create*, it is on again. Opening the
+downloaded `StealANunhead.rbxl` from the CI artifact instead does not touch Team Create.
 
 ### From GitHub Actions
 
