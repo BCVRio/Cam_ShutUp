@@ -52,6 +52,31 @@ Implementation is standard Roblox: `MarketplaceService:PromptProductPurchase` an
 and Carry services already hold the hooks (`EconomyService.addCash`, pedestal counts in
 `Config`).
 
+## What is on sale now (set up 2026-12-08)
+
+| Item | Type | Id | Price | Gives |
+|---|---|---|---|---|
+| Nunhead Nest Egg | Developer product | 3741605944 | 79 R$ | +£5,000 cash, instantly |
+| Dulwich Money | Developer product | 3741606065 | 499 R$ | +£50,000 cash, instantly |
+| VIP | Game pass | 2115132866 | 249 R$ | 2x income on every pedestal, gold sign, forever |
+
+Where things are:
+
+- Prices are set on the Creator Dashboard, not in code: Monetization >
+  Developer Products (or > Passes) > the item > Sales. The in-game panel reads
+  the price from Roblox (`GetProductInfo`) every session, so a price change on
+  the dashboard shows up in the game without a republish.
+- What a purchase *gives* is in `src/shared/Config.luau` under
+  `Monetisation` (`Cash` per pack, `IncomeMultiplier` for VIP). Change that,
+  commit, run Build & Publish.
+- Adding a product: create it on the dashboard, copy its id into
+  `Config.Monetisation.Products`, add a card in `src/client/ShopClient.luau`.
+- "Managed pricing" (Roblox adjusts the price per region) was left OFF on all
+  three. Turning it on asks for a one-time acknowledgement on the dashboard;
+  the owner should read and accept that themselves.
+- Robux from these go to the Steal a Nunhead experience's owner account
+  (MrMetaverse2000), 70% after Roblox's cut. Earnings show under Finances.
+
 ## Advertising: two different things
 
 **Ads that earn you money** (Immersive Ads / Rewarded Video). You place ad units in the map
@@ -69,13 +94,16 @@ play sessions show people staying and coming back (watch the Analytics tab).
 
 ## What to do, in order
 
-1. Keep the game private until the asset uploads land and a few friends have played it.
-2. Set it to Public, with an age rating questionnaire filled in (required for the ads
-   programmes and for visibility).
-3. Add two developer products (small and large cash pack) and one VIP pass. Watch what sells.
+1. ~~Keep the game private until the asset uploads land.~~ Done: assets uploaded, game public.
+2. ~~Set it to Public.~~ Done 2026-12-08, but only for ages 16+ until the owner verifies
+   identity, turns on 2-step verification and fills the content rating questionnaire on
+   the dashboard (Audience > Manage audience lists the steps). Under-16 reach also needs
+   100 highly engaged players or the refundable 1,000 Robux "Kids & Select" fee.
+3. ~~Add two developer products and one VIP pass.~~ Done, see the table above. Watch what sells.
 4. After the first month, if retention is decent, try a small Ads Manager campaign.
 5. At 2,000+ monthly visitors, apply the Rewarded Video / Immersive Ads units.
-6. Verify ID on the account: it lifts the audio upload quota and is needed for ads.
+6. Verify ID on the account: it lifts the audio upload quota, unlocks under-16 players,
+   and is needed for ads and for DevEx.
 
 ## Sources
 

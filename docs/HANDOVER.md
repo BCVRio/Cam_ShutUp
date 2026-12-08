@@ -31,10 +31,30 @@ https://github.com/BCVRio/Cam_ShutUp/actions/runs/48035891741
 The experience exists and CI can publish to it. Done from a local session with
 the owner signed in to Studio and the Creator Dashboard:
 
-- Experience "Steal a Nunhead" under the account MrMetaverse2000, private
-  (playtesters only). Universe ID `10782318963`, start Place ID
-  `121023375799458`. The start place is still called
-  "MrMetaverse2000's Place: 12082026_1"; rename it in the dashboard if wanted.
+- Experience "Steal a Nunhead" under the account MrMetaverse2000, **public
+  since 2026-12-08, ages 16+** (https://www.roblox.com/games/121023375799458).
+  Universe ID `10782318963`, start Place ID `121023375799458`. The start
+  place is still called "MrMetaverse2000's Place: 12082026_1"; rename it in
+  the dashboard if wanted.
+- Public release was done on Creator Dashboard > Audience > Manage audience
+  ("Release publicly", both age questions answered No: cartoon bat, no gore,
+  no drinking shown; the pubs are only named buildings). Roblox limits a new,
+  unverified creator's game to players 16+ until these are done on the
+  dashboard, all of them the owner's to do: verify identity (government ID),
+  turn on 2-step verification, fill the content rating questionnaire, then
+  either reach 100 highly engaged players or pay the refundable 1,000 Robux
+  "Kids & Select" fee.
+- Game details: description and genre (Simulation, locked until 2027-01-07)
+  are set. Icon (`assets/images/game_icon.png`) and thumbnail
+  (`assets/images/thumbnail.png`) were uploaded on the start place's Icon and
+  Thumbnails pages; the icon was still "pending moderation" at handover.
+- Monetisation (see docs/MONETISATION.md for how to change prices):
+  dev products Nunhead Nest Egg `3741605944` (79 R$, +£5,000) and Dulwich
+  Money `3741606065` (499 R$, +£50,000); game pass VIP `2115132866` (249 R$,
+  2x income, gold sign). Ids live in `Config.Monetisation`. Verified in
+  Studio: the SHOP panel shows live prices, the Nest Egg button opens the
+  test-purchase prompt and `ProcessReceipt` granted +£5,000. The VIP button
+  does nothing for the owner account because it already owns the pass.
 - Open Cloud key `steal-a-nunhead-ci`: universe-places Write on this experience,
   assets Read + Write, IPs `0.0.0.0/0`, no expiry.
 - GitHub Actions secrets `ROBLOX_API_KEY`, `ROBLOX_UNIVERSE_ID`,
@@ -74,8 +94,10 @@ Test > Add Clients.
 
 ## Money
 
-docs/MONETISATION.md: how DevEx pays out, what to sell (cash packs, VIP pass),
-Premium Payouts, and the two kinds of advertising.
+docs/MONETISATION.md: how DevEx pays out, what is on sale (two cash packs,
+VIP pass, with ids and how to change prices), Premium Payouts, and the two
+kinds of advertising. Code: `src/server/MonetisationService.luau` (receipts,
+VIP check, income multiplier) and `src/client/ShopClient.luau` (SHOP panel).
 
 ## Ideas for after launch
 
