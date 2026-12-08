@@ -63,8 +63,8 @@ Test > Add Clients.
 
 ## What is NOT done
 
-1. Upload audio/images: run the **Upload Assets** workflow on this branch
-   (Actions tab). It runs `scripts/upload_assets.py` with the CI key and owner
+1. Upload audio/images: run **Build & Publish** on this branch with
+   `upload_assets` ticked (Actions tab). Its upload-assets job runs `scripts/upload_assets.py` with the CI key and owner
    id 3073416219, then commits the ids into `assets/manifest.json` and
    `src/shared/Assets.luau`. Audio quota is 10 uploads per 30 days until the
    account is ID verified (100 after), so the 12 audio files may need two runs
