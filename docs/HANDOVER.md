@@ -38,7 +38,13 @@ the owner signed in to Studio and the Creator Dashboard:
   the dashboard if wanted.
 - Public release was done on Creator Dashboard > Audience > Manage audience
   ("Release publicly", both age questions answered No: cartoon bat, no gore,
-  no drinking shown; the pubs are only named buildings). Roblox limits a new,
+  no drinking shown). The content rating questionnaire was filled on
+  2026-12-08 with alcohol answered No. Roblox treats any alcohol reference,
+  even a decorative pub sign, as "Alcohol (Present)" and that alone makes
+  the maturity label Restricted (age-verified 18+ only), so the five
+  pub-flavoured collectibles were renamed to non-pub landmarks (Ids kept for
+  saves: pub_dog, skehans_sign, waverley_arms, ivy_house, nuns_head_sign).
+  Do not add pubs, bars or drinks back without accepting an 18+ rating. Roblox limits a new,
   unverified creator's game to players 16+ until these are done on the
   dashboard, all of them the owner's to do: verify identity (government ID),
   turn on 2-step verification, fill the content rating questionnaire, then

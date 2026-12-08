@@ -136,8 +136,8 @@ Collectibles.List = ({
 
 	-- ───────────── Uncommon ─────────────
 	{
-		Id = "pub_dog",
-		Name = "Ivy House Pub Dog",
+		Id = "pub_dog", -- Id kept for old saves; the dog left the pub in the 2026-12-08 content-rating pass
+		Name = "Nunhead Green Dog",
 		Rarity = "Uncommon",
 		Price = 150,
 		Income = 5,
@@ -282,21 +282,21 @@ Collectibles.List = ({
 		Visual = { Builder = "Animal", Primary = ORANGE, Secondary = CREAM, Accent = DARK, Scale = 1.3, Crown = true },
 	},
 	{
-		Id = "skehans_sign",
-		Name = "Skehans Pub Sign",
+		Id = "skehans_sign", -- Id kept for old saves; now the garden centre sign
+		Name = "Nunhead Gardener Sign",
 		Rarity = "Rare",
 		Price = 900,
 		Income = 28,
-		Blurb = "Thai food out the back, Guinness out the front.",
+		Blurb = "Houseplants out the front, hanging baskets out the back.",
 		Visual = { Builder = "Sign", Primary = { 30, 80, 40 }, Secondary = GOLD, Accent = CREAM, Scale = 1.1 },
 	},
 	{
-		Id = "waverley_arms",
-		Name = "The Waverley Arms",
+		Id = "waverley_arms", -- Id kept for old saves; now the corner shop
+		Name = "Nunhead Corner Shop",
 		Rarity = "Rare",
 		Price = 1000,
 		Income = 30,
-		Blurb = "Corner pub, quiz night, dog in the window.",
+		Blurb = "Open late, knows your order, sells everything.",
 		Visual = { Builder = "Building", Primary = { 160, 60, 50 }, Secondary = CREAM, Accent = DARK, Scale = 1.2 },
 	},
 	{
@@ -320,12 +320,12 @@ Collectibles.List = ({
 		Visual = { Builder = "Building", Primary = { 150, 145, 135 }, Secondary = { 90, 110, 80 }, Accent = DARK, Scale = 1.6 },
 	},
 	{
-		Id = "ivy_house",
-		Name = "The Ivy House",
+		Id = "ivy_house", -- Id kept for old saves; now the allotment shed
+		Name = "Nunhead Allotment Shed",
 		Rarity = "Epic",
 		Price = 5000,
 		Income = 150,
-		Blurb = "London's first community-owned pub. Quiz night is sacred.",
+		Blurb = "Twelve years on the waiting list. Worth every courgette.",
 		Visual = { Builder = "Building", Primary = { 40, 100, 70 }, Secondary = CREAM, Accent = GOLD, Scale = 1.5 },
 	},
 	{
@@ -348,7 +348,7 @@ Collectibles.List = ({
 	},
 	{
 		Id = "nuns_head_sign",
-		Name = "Nun's Head Pub Sign",
+		Name = "Nun's Head Sign",
 		Rarity = "Epic",
 		Price = 3800,
 		Income = 115,
