@@ -9,22 +9,22 @@
 
 local Assets = {
 	Sounds = {
-		Click = 0,
-		Collect = 0,
-		ConveyorLoop = 0,
-		Deny = 0,
-		Lock = 0,
-		MusicMain = 0,
-		MusicNight = 0,
-		Pickup = 0,
-		Place = 0,
-		RareSpawn = 0,
-		StealAlarm = 0,
-		Whack = 0,
+		Click = 122495065056567,
+		Collect = 90763247173918,
+		ConveyorLoop = 133449243671346,
+		Deny = 101884358435925,
+		Lock = 98830271361507,
+		MusicMain = 122782902919829,
+		MusicNight = 129692807766488,
+		Pickup = 111251132289286,
+		Place = 71024044381091,
+		RareSpawn = 71936468588167,
+		StealAlarm = 95987246664846,
+		Whack = 120171172611463,
 	},
 	Images = {
-		GameIcon = 0,
-		Thumbnail = 0,
+		GameIcon = 72652321876110,
+		Thumbnail = 125737492489875,
 		Items = {
 		} :: { [string]: number }, -- keyed by collectible Id
 	},
