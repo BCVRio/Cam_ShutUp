@@ -89,8 +89,13 @@ Test > Add Clients.
    `src/shared/Assets.luau`. Audio quota is 10 uploads per 30 days until the
    account is ID verified (100 after), so the 12 audio files may need two runs
    a month apart, or ID verification. Then Build & Publish with publish ticked.
-2. Import `assets/models/*.glb` with Studio's 3D Importer, put the resulting
-   mesh asset ids into `assets/manifest.json`, run `sync_assets.py`, commit.
+2. ~~Import `assets/models/*.glb` with Studio's 3D Importer.~~ Done 2026-12-08:
+   all 12 meshes uploaded from Studio (Home > Import, one .glb at a time,
+   "Upload to Roblox" ticked), ids in `assets/manifest.json` and
+   `src/shared/Assets.luau`. The uploaded assets are named `tripo_mesh_<hash>`
+   on the dashboard, so the manifest is the only place the names live. To
+   replace a mesh: re-import it, read the new MeshId off the MeshPart in
+   Studio, paste it into the manifest, run `scripts/sync_assets.py`, commit.
 
 ## Money
 
