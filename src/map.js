@@ -1,5 +1,5 @@
 // Map renderer: builds the SE London open world from public/maps/selondon.json (OpenStreetMap + elevation).
-import { THREE, CFG, Q, scene, MAT, TEX, seededRandom, clamp, QU, setupMaterial } from './core.js';
+import { THREE, CFG, Q, scene, MAT, TEX, seededRandom, clamp, QU, setupMaterial, cutouts } from './core.js';
 import { circleSegmentPush } from './ball.js';
 import { buildStreets, ROAD_LIFT, PAVE_LIFT } from './streets.js';
 
@@ -359,45 +359,63 @@ function gableRoof(p, top, roofs, lists, tint) {
 // ---------------------------------------------------------------------------
 // Grass carpet: a few thousand wind-blown blades that follow Cam around on grass (ultra)
 // ---------------------------------------------------------------------------
-let grassMesh = null, grassMat = null, grassLast = null; const GRASS_N = 4200, GRASS_R = 30;
+// A lawn, not a meadow: short, fine tufts packed closely round Cam, each lit like the ground under it (normals up) so
+// no card shows a dark face, sinking into the turf toward the edge of the patch so there is no line where it stops.
+// Marked pitches stay mown. One tuft in twelve is left a little longer.
+let grassMesh = null, grassMat = null, grassLast = null; const GRASS_N = 12000, GRASS_R = 26, GRASS_STEP = 0.5;
 function bladeTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
-  g.clearRect(0, 0, 128, 128);
-  for (let i = 0; i < 9; i++) { const x0 = 8 + i * 14 + (Math.random() - 0.5) * 6, w = 5 + Math.random() * 4, h = 70 + Math.random() * 56, lean = (Math.random() - 0.5) * 30; const grd = g.createLinearGradient(0, 128, 0, 128 - h); grd.addColorStop(0, '#3e7a2a'); grd.addColorStop(1, '#9ed45e'); g.fillStyle = grd; g.beginPath(); g.moveTo(x0 - w / 2, 128); g.quadraticCurveTo(x0 + lean * 0.3, 128 - h * 0.6, x0 + lean, 128 - h); g.quadraticCurveTo(x0 + lean * 0.3 + w * 0.3, 128 - h * 0.6, x0 + w / 2, 128); g.closePath(); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const W = 256, H = 128; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const rnd = seededRandom(77); g.clearRect(0, 0, W, H);
+  for (let i = 0; i < 46; i++) {
+    const x0 = 6 + rnd() * (W - 12), w = 2.2 + rnd() * 2.6, h = H * (0.45 + rnd() * 0.55), lean = (rnd() - 0.5) * 26, k = rnd();
+    const grd = g.createLinearGradient(0, H, 0, H - h);
+    grd.addColorStop(0, k < 0.5 ? '#2c6a20' : '#33752a'); grd.addColorStop(1, k < 0.3 ? '#86b84a' : k < 0.7 ? '#6ea83a' : '#5c9a34');
+    g.fillStyle = grd; g.beginPath(); g.moveTo(x0 - w / 2, H); g.quadraticCurveTo(x0 + lean * 0.25, H - h * 0.6, x0 + lean, H - h);
+    g.quadraticCurveTo(x0 + lean * 0.35 + w * 0.4, H - h * 0.55, x0 + w / 2, H); g.closePath(); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export function buildGrass() {
   if (!QU()) return;
-  const q1 = new THREE.PlaneGeometry(0.9, 0.6); q1.translate(0, 0.3, 0); const q2 = q1.clone(); q2.rotateY(Math.PI / 2);
-  const geo = mergeGeometries([q1, q2]);
-  grassMat = new THREE.MeshStandardMaterial({ map: bladeTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.95, color: 0xffffff });
+  // three crossed cards, each drawn from both sides, every normal straight up
+  const pos = [], uv = [], nor = [], idx = [];
+  for (let k = 0; k < 3; k++) {
+    const a = k * Math.PI / 3 + 0.2, dx = Math.cos(a) * 0.3, dz = Math.sin(a) * 0.3, b = pos.length / 3;
+    for (const [s, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(dx * s, y * 0.22, dz * s); uv.push(s < 0 ? 0 : 1, y); nor.push(0, 1, 0); }
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 2, b + 1, b, b + 3, b + 2, b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
+  grassMat = new THREE.MeshStandardMaterial({ map: bladeTexture(), alphaTest: 0.4, side: THREE.FrontSide, roughness: 0.95, color: 0xffffff });
   setupMaterial(grassMat);
-  const prev = grassMat.onBeforeCompile; grassMat.userData.time = { value: 0 };
+  const prev = grassMat.onBeforeCompile; grassMat.userData.time = { value: 0 }; grassMat.userData.centre = { value: new THREE.Vector3() };
   grassMat.onBeforeCompile = (shader, r) => {
     if (prev) prev(shader, r);
-    shader.uniforms.uTime = grassMat.userData.time;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float sway = sin(uTime * 1.6 + instanceMatrix[3][0] * 0.7 + instanceMatrix[3][2] * 0.5) * 0.09 * uv.y; transformed.x += sway; transformed.z += sway * 0.5; }');
+    shader.uniforms.uTime = grassMat.userData.time; shader.uniforms.uCentre = grassMat.userData.centre;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uCentre;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 at = instanceMatrix[3].xyz; float d = distance(at.xz, uCentre.xz);\n transformed.y *= 1.0 - smoothstep(' + (GRASS_R * 0.55).toFixed(1) + ', ' + (GRASS_R - 1.5).toFixed(1) + ', d);\n float sway = sin(uTime * 1.6 + at.x * 0.7 + at.z * 0.5) * 0.035 * uv.y; transformed.x += sway; transformed.z += sway * 0.5; }');
   };
   grassMesh = new THREE.InstancedMesh(geo, grassMat, GRASS_N); grassMesh.frustumCulled = false; grassMesh.receiveShadow = true;
   grassMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GRASS_N * 3), 3);
-  scene.add(grassMesh);
+  cutouts.add(grassMesh); scene.add(grassMesh);
 }
 const _gm = new THREE.Matrix4(), _gq = new THREE.Quaternion(), _gs = new THREE.Vector3(), _gv = new THREE.Vector3(), _gc = new THREE.Color();
+function mown(x, z) { return (world.noTree || []).some((r) => { const dx = x - r.x, dz = z - r.z, c = Math.cos(r.ang), s = Math.sin(r.ang); return Math.abs(dx * c + dz * s) < r.len / 2 && Math.abs(dz * c - dx * s) < r.wid / 2; }); }
 export function updateGrass(px, pz, t) {
   if (!grassMesh) return;
-  grassMat.userData.time.value = t;
-  if (grassLast && Math.hypot(px - grassLast[0], pz - grassLast[1]) < 5) return;
+  grassMat.userData.time.value = t; grassMat.userData.centre.value.set(px, 0, pz);
+  if (grassLast && Math.hypot(px - grassLast[0], pz - grassLast[1]) < 3) return;
   grassLast = [px, pz];
-  const cx = Math.round(px), cz = Math.round(pz); let i = 0;
-  for (let gz = cz - GRASS_R; gz <= cz + GRASS_R && i < GRASS_N; gz += 1) for (let gx = cx - GRASS_R; gx <= cx + GRASS_R && i < GRASS_N; gx += 1) {
-    if ((gx - cx) * (gx - cx) + (gz - cz) * (gz - cz) > GRASS_R * GRASS_R) continue;
-    const h = ((gx * 73856093) ^ (gz * 19349663)) >>> 0; const r1 = (h % 1000) / 1000, r2 = ((h >> 10) % 1000) / 1000, r3 = ((h >> 20) % 1000) / 1000;
-    if (r3 < 0.35) continue;   // thin it out
-    const x = gx + r1 - 0.5, z = gz + r2 - 0.5; const sf = surfaceAt(x, z); if (sf !== SURF.park && sf !== SURF.cemetery && sf !== SURF.urban) continue;
-    if (world.hard && world.hard(x, z)) continue;
-    const y = terrainHeight(x, z);
-    _gv.set(x, y - 0.02, z); _gq.setFromAxisAngle(_gs.set(0, 1, 0), r1 * 6.28); const sc = 0.7 + r2 * 0.7; _gs.set(sc, sc * (0.8 + r3 * 0.5), sc); _gm.compose(_gv, _gq, _gs); grassMesh.setMatrixAt(i, _gm);
-    _gc.setHSL(0.24 + r2 * 0.05, 0.5, 0.45 + r3 * 0.15); grassMesh.setColorAt(i, _gc); i++;
+  const S = GRASS_STEP, cx = Math.round(px / S), cz = Math.round(pz / S), R = Math.ceil(GRASS_R / S); let i = 0;
+  for (let gz = cz - R; gz <= cz + R && i < GRASS_N; gz++) for (let gx = cx - R; gx <= cx + R && i < GRASS_N; gx++) {
+    if ((gx - cx) * (gx - cx) + (gz - cz) * (gz - cz) > R * R) continue;
+    const h = (Math.imul(gx, 73856093) ^ Math.imul(gz, 19349663)) >>> 0; const r1 = (h % 1000) / 1000, r2 = ((h >>> 10) % 1000) / 1000, r3 = ((h >>> 20) % 1000) / 1000;
+    const x = (gx + r1 - 0.5) * S, z = (gz + r2 - 0.5) * S; const sf = surfaceAt(x, z); if (sf !== SURF.park && sf !== SURF.cemetery && sf !== SURF.urban) continue;
+    if ((world.hard && world.hard(x, z)) || mown(x, z)) continue;
+    const y = terrainHeight(x, z); const long = r3 > 0.92 ? 1.7 : 1;
+    _gv.set(x, y - 0.015, z); _gq.setFromAxisAngle(_gs.set(0, 1, 0), r1 * 6.28); const sc = 0.8 + r2 * 0.5; _gs.set(sc, (0.7 + r3 * 0.6) * long, sc); _gm.compose(_gv, _gq, _gs); grassMesh.setMatrixAt(i, _gm);
+    _gc.setHSL(0.27 + r2 * 0.03, 0.55, 0.42 + r3 * 0.1); grassMesh.setColorAt(i, _gc); i++;
   }
   for (; i < GRASS_N; i++) { _gs.set(0, 0, 0); _gm.compose(_gv, _gq, _gs); grassMesh.setMatrixAt(i, _gm); }
   grassMesh.instanceMatrix.needsUpdate = true; if (grassMesh.instanceColor) grassMesh.instanceColor.needsUpdate = true;

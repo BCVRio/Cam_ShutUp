@@ -90,6 +90,10 @@ and the browser game and Unreal light it alike. The ambient-occlusion pass
 skips cut-out meshes (it would shade each card as a solid square), and Unreal
 imports the crowns without collision or Nanite.
 
+The grass is a lawn rather than a meadow: short, fine tufts packed half a metre
+apart round Cam, lit like the turf under them, sinking into it toward the edge
+of the patch, and left off the marked pitches.
+
 ```
 python tools/make_trees.py            # public/models/prop_tree_{plane,oak,cherry}.glb
 python tools/make_trees.py --sheet    # also tools/.trees/leaf_sheet.png, the three sprigs side by side

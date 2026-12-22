@@ -444,6 +444,8 @@ def grass(placed):
     field = spawn(unreal.load_class(None, '/Script/NunheadGTA.GrassField'), (0, 0, 0), label='Grass')
     field.set_folder_path('Nunhead/Foliage')
     P = green_pitch(surface)   # the pitch itself stays mown
+    # a lawn: fine short tufts close together (the card is 0.2 m tall), rather than a few big ones
+    field.set_editor_property('density', 2.4); field.set_editor_property('scale_min', 0.7); field.set_editor_property('scale_max', 1.25)
     field.set_editor_property('clear_centre', unreal.Vector(P['cx'], P['cy'], 0))
     if P['surveyed']: field.set_editor_property('clear_half_extent', unreal.Vector2D(P['half_len'] + 400, P['half_wid'] + 250)); field.set_editor_property('clear_yaw', P['yaw'])
     else: field.set_editor_property('clear_half_extent', unreal.Vector2D(2700, 2300))

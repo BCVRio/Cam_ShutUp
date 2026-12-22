@@ -4,7 +4,7 @@
     python tools/make_trees.py --sheet    # also saves the three leaf textures side by side (leaf_sheet.png)
 
 Each tree is a branching trunk (material 'bark') and a crown of leaf sprays: flat cards carrying a painted sprig of
-leaves with a cut-out alpha, radiating from the branch ends round a dark core, with normals that follow the crown so
+leaves with a cut-out alpha, radiating from the branch ends, with normals that follow the crown so
 it shades as one soft mass. Each card is modelled front and back, so the material stays single-sided and both the
 browser game and Unreal light it the same way. Output: public/models/prop_tree_{plane,oak,cherry}.glb, the heights
 src/props.js expects (13, 11 and 6 m).
@@ -19,9 +19,9 @@ STRIP = 0.06   # the bottom of each leaf texture is solid dark leaf: the crown's
 SPECIES = {
     # H height, cb where the crown starts, rx crown radius, r0 trunk radius, targets branch ends asked for, limbs main
     # boughs, blob radius of a spray cluster, card size of one spray, cards how many
-    'plane':  dict(seed=11, H=13.0, cb=4.6, rx=4.4, r0=0.33, targets=22, limbs=5, blob=1.35, card=1.75, cards=520, lean=0.25),
-    'oak':    dict(seed=23, H=11.0, cb=3.0, rx=5.0, r0=0.37, targets=24, limbs=6, blob=1.30, card=1.6, cards=540, lean=0.35),
-    'cherry': dict(seed=37, H=6.0,  cb=1.9, rx=2.7, r0=0.17, targets=16, limbs=5, blob=0.78, card=1.1, cards=380, lean=0.2),
+    'plane':  dict(seed=11, H=13.0, cb=4.6, rx=4.4, r0=0.33, targets=22, limbs=5, blob=1.35, card=1.75, cards=600, lean=0.25),
+    'oak':    dict(seed=23, H=11.0, cb=3.0, rx=5.0, r0=0.37, targets=24, limbs=6, blob=1.30, card=1.6, cards=620, lean=0.35),
+    'cherry': dict(seed=37, H=6.0,  cb=1.9, rx=2.7, r0=0.17, targets=16, limbs=5, blob=0.78, card=1.1, cards=430, lean=0.2),
 }
 
 try:
@@ -248,19 +248,11 @@ def tree(kind, P):
             src = limb[rnd.choice((3, 4, 5))]; tw = curve(src, p, (p - src).length * rnd.uniform(0.02, 0.14), 4, rnd, r0 * 0.2)
             wood.tube(tw, r0 * 0.2, r0 * 0.05, 5)
             blobs.append((p, P['blob'] * rnd.uniform(0.88, 1.15)))
-    # leaves: sprays radiating from each branch end round a dark core
+    # leaves: sprays radiating from each branch end
     radii = Vector((rx, rx, rz))
     def crown_normal(p):
         q = p - centre; n = Vector((q.x / radii.x, q.y / radii.y, q.z / radii.z)); n = n.normalized() if n.length > 1e-3 else Vector((0, 0, 1))
         return (n * 0.8 + Vector((0, 0, 0.35))).normalized()
-    ico = bmesh.new(); bmesh.ops.create_icosphere(ico, subdivisions=1, radius=1.0)
-    iv = [v.co.copy() for v in ico.verts]; ifc = [[v.index for v in f.verts] for f in ico.faces]; ico.free()
-    for c, r in blobs:
-        base = len(crown.v)
-        for q in iv:
-            p = c + Vector((q.x, q.y, q.z * 0.8)) * r * 0.36 * rnd.uniform(0.85, 1.1)
-            crown.v.append(p); crown.n.append(crown_normal(p)); crown.uv.append((rnd.uniform(0.1, 0.9), STRIP * 0.35))
-        for f in ifc: crown.f.append(tuple(base + i for i in f))
     per = P['cards'] / sum(r * r for _, r in blobs)
     for c, r in blobs:
         for _ in range(max(6, round(per * r * r))):

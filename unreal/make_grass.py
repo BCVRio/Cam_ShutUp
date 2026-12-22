@@ -1,10 +1,10 @@
-"""Write unreal/grass_card.glb: a grass tuft (three crossed cards, 0.6 m wide, 0.3 m tall) with a procedurally drawn
+"""Write unreal/grass_card.glb: a grass tuft (three crossed cards, 0.6 m wide, 0.2 m tall) with a procedurally drawn
 blade texture, alpha-masked and double-sided, metres, Y up, so Interchange imports it like the street export.
 Standard library only (no PIL):   python unreal\\make_grass.py"""
 import json, math, os, random, struct, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H = 256, 512
+W, H = 512, 256
 
 
 def png(width, height, rgba_rows):
@@ -17,14 +17,14 @@ def blade_texture(seed=3):
     """Blades as tapered strips, dark at the root, lighter and a little yellow at the tip, alpha 255 on the blade."""
     rnd = random.Random(seed)
     px = [[0, 0, 0, 0] for _ in range(W * H)]
-    for _ in range(46):
-        x0 = rnd.uniform(0.04, 0.96) * W; h = rnd.uniform(0.55, 1.0) * H; w0 = rnd.uniform(9, 16); lean = rnd.uniform(-0.35, 0.35); bend = rnd.uniform(-0.6, 0.6)
+    for _ in range(110):
+        x0 = rnd.uniform(0.04, 0.96) * W; h = rnd.uniform(0.55, 1.0) * H; w0 = rnd.uniform(4.5, 8); lean = rnd.uniform(-0.3, 0.3); bend = rnd.uniform(-0.5, 0.5)
         tint = rnd.uniform(-0.12, 0.12)
         for yi in range(int(h)):
             t = yi / h                                   # 0 root .. 1 tip (image row 0 is the top, so flip when writing)
             cx = x0 + lean * yi + bend * (yi * yi) / h
             wid = max(1.0, w0 * (1 - t) ** 0.8)
-            r, g, b = 0.16 + 0.42 * t + tint, 0.38 + 0.44 * t, 0.10 + 0.12 * t
+            r, g, b = 0.13 + 0.26 * t + tint * 0.6, 0.34 + 0.34 * t, 0.08 + 0.10 * t
             for xi in range(int(cx - wid / 2), int(cx + wid / 2) + 1):
                 if 0 <= xi < W:
                     i = (H - 1 - yi) * W + xi
@@ -37,7 +37,7 @@ def blade_texture(seed=3):
 def glb():
     tex = blade_texture()
     pos, nrm, uv, idx = [], [], [], []
-    cards = 3; w, h = 0.6, 0.3     # a mown green: short tufts
+    cards = 3; w, h = 0.6, 0.2     # a mown green: short, fine tufts
     for c in range(cards):
         a = math.pi * c / cards; dx, dz = math.cos(a) * w / 2, math.sin(a) * w / 2
         base = len(pos)
