@@ -210,3 +210,10 @@ lies within 2 m of a facade's line, within 45 degrees of it and overlapping its 
 exporter treats `photo_` walls like the other facades (outward, un-mirrored), so the GLBs carry them with their
 textures embedded, and `build_green.py`'s material pass leaves unknown names on their imported material, which is
 exactly the photo. Cars, railings and trees in front of a ground floor are baked in; a cleaner shot replaces them.
+
+## Trees
+
+The trees come from `tools/make_trees.py` (Blender): bark trunks and crowns of cut-out leaf cards. `build_green.py` gives
+every `leaves_*` slot an instance of `M_Leaves` (masked, two-sided foliage lighting, flagged for instanced meshes since
+the trees are PropCluster instances) and imports the crowns without collision or Nanite. `leaves_only.ps1` re-applies
+just that to a level that is already built; `test_cycle.ps1 -Pitch 28` tilts the test screenshot up at the crowns.

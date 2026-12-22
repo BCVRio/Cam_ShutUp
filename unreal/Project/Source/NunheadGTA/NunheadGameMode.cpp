@@ -98,6 +98,8 @@ void ANunheadGameMode::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	Elapsed += Dt;
+	if (AutoScreenshotSeconds > 0.f && AutoScreenshotPitch != 0.f && !bShotTaken && Elapsed > AutoScreenshotSeconds - 2.f)
+		if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) { FRotator R = PC->GetControlRotation(); R.Pitch = AutoScreenshotPitch; PC->SetControlRotation(R); }
 	if (AutoScreenshotSeconds > 0.f && !bShotTaken && Elapsed > AutoScreenshotSeconds) { bShotTaken = true; FScreenshotRequest::RequestScreenshot(TEXT("nunhead_auto.png"), true, false); UE_LOG(LogNunhead, Log, TEXT("screenshot requested")); }
 	if (MessageT > 0.f) { MessageT -= Dt; if (MessageT <= 0.f) Message.Empty(); }
 	if (ReplayLock > 0.f) ReplayLock -= Dt;

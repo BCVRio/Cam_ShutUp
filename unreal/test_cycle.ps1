@@ -4,7 +4,7 @@
 #   powershell -File unreal\test_cycle.ps1 -PlaySeconds 90 -SkipLevel   (reuse the saved level, just compile and play)
 #   powershell -File unreal\test_cycle.ps1 -World                        (the whole map: WORLD=1 build, NunheadWorld in the game)
 # Closes a running editor first (it holds the module DLL). Prints the game mode's log lines and the screenshot path.
-param([int]$PlaySeconds = 45, [switch]$SkipLevel, [switch]$SkipBuild, [switch]$World)
+param([int]$PlaySeconds = 45, [switch]$SkipLevel, [switch]$SkipBuild, [switch]$World, [int]$Pitch = 0)
 $ErrorActionPreference = 'Continue'
 $unreal = Split-Path -Parent $MyInvocation.MyCommand.Path
 $proj = Join-Path $unreal 'NunheadGTA\NunheadGTA.uproject'
@@ -31,7 +31,7 @@ if (-not $SkipLevel) {
 "--- standalone game for $PlaySeconds s:"
 if (Test-Path $shot) { Remove-Item $shot -Force }
 $mapArg = if ($World) { '/Game/Nunhead/NunheadWorld' } else { '/Game/Nunhead/NunheadGreen' }
-$p = Start-Process -FilePath $editor -ArgumentList "`"$proj`"", $mapArg, '-game', '-windowed', '-resx=1920', '-resy=1080', '-log', '-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotSeconds=25' -PassThru
+$p = Start-Process -FilePath $editor -ArgumentList "`"$proj`"", $mapArg, '-game', '-windowed', '-resx=1920', '-resy=1080', '-log', '-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotSeconds=25', "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotPitch=$Pitch" -PassThru
 $deadline = (Get-Date).AddSeconds(180); $ok = $false
 while ((Get-Date) -lt $deadline) { Start-Sleep 5; if ($p.HasExited) { 'game exited early'; break }; if ((Test-Path $L) -and (Select-String -Path $L -Pattern 'LogNunhead: Nunhead Green\.' -Quiet)) { $ok = $true; break } }
 if ($ok) { Start-Sleep $PlaySeconds }
