@@ -7,7 +7,7 @@ Set EVENING=1 in the environment for the golden-hour version, NANITE=0 to leave 
 MATERIALS=0 to keep the export's own (downsized) textures instead of the shared full-size street materials.
 WORLD=1 builds /Game/Nunhead/NunheadWorld instead: the whole map from unreal/exports (WORLD_AREAS picks the files)
 with the match still on the Green and the streets alive (pedestrians, cars, cats, birds)."""
-import unreal, os, json, sys
+import unreal, os, json, sys, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)   # fix_rig.py sits next to this script
@@ -390,8 +390,10 @@ def grass(placed):
     except Exception as e: log('grass material: %s (the import\'s own material stays)' % e)
     field = spawn(unreal.load_class(None, '/Script/NunheadGTA.GrassField'), (0, 0, 0), label='Grass')
     field.set_folder_path('Nunhead/Foliage')
-    cx, cy = pitch_centre(surface)   # the pitch itself stays mown
-    field.set_editor_property('clear_centre', unreal.Vector(cx, cy, 0)); field.set_editor_property('clear_half_extent', unreal.Vector2D(2700, 2300))
+    P = green_pitch(surface)   # the pitch itself stays mown
+    field.set_editor_property('clear_centre', unreal.Vector(P['cx'], P['cy'], 0))
+    if P['surveyed']: field.set_editor_property('clear_half_extent', unreal.Vector2D(P['half_len'] + 400, P['half_wid'] + 250)); field.set_editor_property('clear_yaw', P['yaw'])
+    else: field.set_editor_property('clear_half_extent', unreal.Vector2D(2700, 2300))
     n = field.scatter(surface, mesh)
     log('grass: %d clumps' % n)
 
@@ -457,23 +459,44 @@ def pitch_centre(surface):
         log('grass bounds centre (%.0f, %.0f, %.0f) extent (%.0f, %.0f, %.0f)' % (o.x, o.y, o.z, e.x, e.y, e.z))
     return cx * 100.0, sign * cz * 100.0
 
+def green_pitch(surface):
+    """The pitch on Nunhead Green in level coordinates (cm): centre, the unit vector along it, its yaw, half length and
+    half width. The browser game surveys it (tools/green_plan.py) and the export carries it as world.json's 'nunhead'
+    arena, so both games play on the same rectangle of lawn; without that, the old pitch across the middle of the Green."""
+    cx, cy = pitch_centre(surface); sign = 1.0 if cy > 0 else -1.0   # which way Interchange turned the glTF Z axis
+    p = {'cx': cx, 'cy': cy, 'ux': 1.0, 'uy': 0.0, 'half_len': 2000.0, 'half_wid': 1800.0, 'surveyed': False}
+    try:
+        with open(os.path.join(EXPORTS, 'world.json')) as f: a = next(q for q in json.load(f)['arenas'] if q['id'] == 'nunhead')['pitch']
+        if a['length'] >= 20:   # exports from before the survey carry a 13 m target range here
+            p = {'cx': a['x'] * 100.0, 'cy': sign * a['z'] * 100.0, 'ux': math.cos(a['angle']), 'uy': sign * math.sin(a['angle']), 'half_len': a['length'] * 50.0, 'half_wid': a['width'] * 50.0, 'surveyed': True}
+    except Exception as e: log('green pitch: %s (the old pitch across the Green stays)' % e)
+    p['yaw'] = math.degrees(math.atan2(p['uy'], p['ux']))
+    return p
+
 def gameplay(placed):
-    # the pitch runs along X across the middle of the Green: Rovers defend +X, Bosco defend -X; everything sits on the traced ground
+    # the match is on the Green's pitch: Rovers defend its +u end, Bosco the other; everything sits on the traced ground
     cls = lambda n: unreal.load_class(None, '/Script/NunheadGTA.' + n)
     Goal, Ball, Bot, Team, Role = cls('Goal'), cls('Football'), cls('BotPlayer'), unreal.Team, unreal.BotRole   # Python drops the E prefix of UENUMs
-    L = 2000.0
-    CX, CY = pitch_centre(grass_surface(placed))
-    def at(x, y, up=0.0): return (CX + x, CY + y, ground_z(CX + x, CY + y, default=1730.0) + up)
-    log('pitch centre (%.0f, %.0f): ground Z = %.0f, goal lines: %.0f / %.0f' % (CX, CY, at(0, 0)[2], at(L, 0)[2], at(-L, 0)[2]))
-    g1 = spawn(Goal, at(L, 0), (0, 180, 0), 'Goal_RoversDefend'); g1.set_editor_property('defending_team', Team.AWAY)
-    g2 = spawn(Goal, at(-L, 0), (0, 0, 0), 'Goal_BoscoDefend'); g2.set_editor_property('defending_team', Team.HOME)
+    P = green_pitch(grass_surface(placed)); L, Wd, yaw = P['half_len'], P['half_wid'], P['yaw']
+    ux, uy = P['ux'], P['uy']; vx, vy = -uy, ux
+    # the pitch is level, so a trace that lands far off its height has caught a branch or a roof: use the pitch's own
+    z0 = min(ground_z(P['cx'] + dx, P['cy'] + dy, default=1730.0) for dx, dy in ((0, 0), (250, 0), (-250, 0), (0, 250), (0, -250)))
+    def at(x, y, up=0.0):
+        X, Y = P['cx'] + x * ux + y * vx, P['cy'] + x * uy + y * vy; z = ground_z(X, Y, default=z0)
+        return (X, Y, (z if abs(z - z0) < 120 else z0) + up)
+    kx, ky = L / 2000.0, min(1.0, Wd / 900.0)   # the line-ups were set out on a 40 m pitch
+    log('pitch centre (%.0f, %.0f) yaw %.1f, half length %.0f, half width %.0f%s: ground Z = %.0f, goal lines: %.0f / %.0f' % (P['cx'], P['cy'], yaw, L, Wd, '' if P['surveyed'] else ' (not surveyed)', z0, at(L, 0)[2], at(-L, 0)[2]))
+    g1 = spawn(Goal, at(L, 0), (0, yaw + 180, 0), 'Goal_RoversDefend'); g1.set_editor_property('defending_team', Team.AWAY)
+    g2 = spawn(Goal, at(-L, 0), (0, yaw, 0), 'Goal_BoscoDefend'); g2.set_editor_property('defending_team', Team.HOME)
+    if P['surveyed']:
+        for g in (g1, g2): g.set_editor_property('pitch_half_width', Wd + 60)
     spawn(Ball, at(0, 0, 40), label='Ball')
-    spawn(unreal.PlayerStart, at(-400, 150, 120), (0, 0, 0), 'Start')
+    spawn(unreal.PlayerStart, at(-400 * kx, 150 * ky, 120), (0, yaw, 0), 'Start')
     def bot(x, y, team, role, label):
-        b = spawn(Bot, at(x, y, 100), (0, 180 if team == Team.AWAY else 0, 0), label)
+        b = spawn(Bot, at(x, y, 100), (0, yaw + (180 if team == Team.AWAY else 0), 0), label)
         b.set_editor_property('team', team); b.set_editor_property('bot_role', role); b.set_folder_path('Nunhead/Players')
-    bot(-L + 120, 0, Team.HOME, Role.KEEPER, 'Bosco_Keeper'); bot(-600, 500, Team.HOME, Role.OUTFIELD, 'Bosco_Mate1'); bot(-600, -500, Team.HOME, Role.OUTFIELD, 'Bosco_Mate2'); bot(-250, 0, Team.HOME, Role.OUTFIELD, 'Bosco_Mate3')
-    bot(L - 120, 0, Team.AWAY, Role.KEEPER, 'Rovers_Keeper'); bot(400, 400, Team.AWAY, Role.OUTFIELD, 'Rovers_1'); bot(400, -400, Team.AWAY, Role.OUTFIELD, 'Rovers_2'); bot(900, 700, Team.AWAY, Role.OUTFIELD, 'Rovers_3'); bot(900, -700, Team.AWAY, Role.OUTFIELD, 'Rovers_4')
+    bot(-L + 120, 0, Team.HOME, Role.KEEPER, 'Bosco_Keeper'); bot(-600 * kx, 500 * ky, Team.HOME, Role.OUTFIELD, 'Bosco_Mate1'); bot(-600 * kx, -500 * ky, Team.HOME, Role.OUTFIELD, 'Bosco_Mate2'); bot(-250 * kx, 0, Team.HOME, Role.OUTFIELD, 'Bosco_Mate3')
+    bot(L - 120, 0, Team.AWAY, Role.KEEPER, 'Rovers_Keeper'); bot(400 * kx, 400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_1'); bot(400 * kx, -400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_2'); bot(900 * kx, 700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_3'); bot(900 * kx, -700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_4')
     try:
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         world.get_world_settings().set_editor_property('default_game_mode', cls('NunheadGameMode'))

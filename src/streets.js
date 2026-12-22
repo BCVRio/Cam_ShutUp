@@ -112,7 +112,8 @@ export function buildStreets(d) {
   const beacons = [];
   roadList.forEach((r, ri) => {
     const p = r.p; const w = r.w; const lift = ROAD_LIFT + (ri % 5) * 0.003;   // tiny stagger: overlapping junction ribbons don't flicker
-    if (w <= 2) { foot.push(ribbon(p, 2.2, PAVE_LIFT - 0.02 + (ri % 5) * 0.003, 3)); return; }
+    // footways stop at a carriageway: the road carries on under them, and a path mapped along a kerb does not pave a lane
+    if (w <= 2) { for (const run of splitRuns(p, (x, z) => !inOtherRoad(x, z, ri, 0))) foot.push(ribbon(run, 2.2, PAVE_LIFT - 0.02 + (ri % 5) * 0.003, 3)); return; }
     roads.push(ribbon(p, w, lift, 5));
     for (let i = 1; i < p.length - 1; i++) roads.push(disc(p[i][0], p[i][1], w / 2, lift + 0.001, 10));
     const len = polyLength(p);

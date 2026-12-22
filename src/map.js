@@ -46,7 +46,7 @@ function rasterIndex(x, z) { const i = Math.floor((x - world.bounds.x0) / RASTER
 export function surfaceAt(x, z) { const i = rasterIndex(x, z); return i < 0 ? 0 : raster[i]; }
 export function groundAt(x, z) {
   const s = surfaceAt(x, z);
-  const raise = s === SURF.road ? ROAD_LIFT : s === SURF.pavement ? PAVE_LIFT : s === SURF.astro || s === SURF.court ? 0.08 : 0;
+  const raise = s === SURF.road ? ROAD_LIFT : s === SURF.pavement ? PAVE_LIFT : s === SURF.astro || s === SURF.court ? 0.08 : world.hard && world.hard(x, z) ? 0.07 : 0;
   return { y: terrainHeight(x, z) + raise, surface: SURF_NAME[s] };
 }
 function pointInPoly(x, z, p) {
@@ -394,6 +394,7 @@ export function updateGrass(px, pz, t) {
     const h = ((gx * 73856093) ^ (gz * 19349663)) >>> 0; const r1 = (h % 1000) / 1000, r2 = ((h >> 10) % 1000) / 1000, r3 = ((h >> 20) % 1000) / 1000;
     if (r3 < 0.35) continue;   // thin it out
     const x = gx + r1 - 0.5, z = gz + r2 - 0.5; const sf = surfaceAt(x, z); if (sf !== SURF.park && sf !== SURF.cemetery && sf !== SURF.urban) continue;
+    if (world.hard && world.hard(x, z)) continue;
     const y = terrainHeight(x, z);
     _gv.set(x, y - 0.02, z); _gq.setFromAxisAngle(_gs.set(0, 1, 0), r1 * 6.28); const sc = 0.7 + r2 * 0.7; _gs.set(sc, sc * (0.8 + r3 * 0.5), sc); _gm.compose(_gv, _gq, _gs); grassMesh.setMatrixAt(i, _gm);
     _gc.setHSL(0.24 + r2 * 0.05, 0.5, 0.45 + r3 * 0.15); grassMesh.setColorAt(i, _gc); i++;
@@ -515,6 +516,10 @@ export async function loadWorld() {
   const res = await fetch(CFG.mapUrl); const d = await res.json(); world.data = d;
   // photo facades cut from reference shots (tools/cut_facades.py): walls along each one's left-right line get its texture
   try { const fr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'facades.json')); world.facades = fr.ok ? (await fr.json()).facades : []; } catch (_) { world.facades = []; }
+  // Nunhead Green surveyed (tools/green_plan.py): its pitch, railings and play area. The OSM boundary fence it replaces
+  // runs along the Green's outline, which lies in the carriageway once the roads are drawn at their width.
+  try { const gr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'green.json')); world.green = gr.ok ? await gr.json() : null; } catch (_) { world.green = null; }
+  if (world.green) { const ng = d.areas.find((a) => a.n === 'Nunhead Green'); if (ng) d.fences = d.fences.filter((f) => !f.p.every(([x, z]) => ng.p.some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.5))); }
   E = d.elev; E.base = Math.min(...E.elev); E.x0 = d.elev.x0; E.z0 = d.elev.z0; E.x1 = d.elev.x1; E.z1 = d.elev.z1;
   // raster
   RW = Math.ceil((world.bounds.x1 - world.bounds.x0) / RASTER); RH = Math.ceil((world.bounds.z1 - world.bounds.z0) / RASTER); raster = new Uint8Array(RW * RH);

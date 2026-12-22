@@ -129,6 +129,12 @@ its grass sheet is centred about (-294, 412) m in the export's X/Z with the grou
 measures that from the GLB into `pitch.json`, and `build_green.py` puts the pitch there, snapping the goals, ball
 and players onto the traced ground; the game mode takes the pitch frame from the two goals, so nothing assumes the origin.
 
+In the world build the pitch is the browser game's own: `tools/green_plan.py` surveys the Green's main lawn, the export
+writes that rectangle into `exports/world.json` (arena `nunhead`), and `build_green.py` stands the two goals at its ends,
+lines both teams up along it, gives the goals the pitch's half width (the game mode's touchlines, and the bots' lanes)
+and turns the grass field's mown rectangle to match. The browser game's own goals and target boards stay out of the
+export, so the level has one pitch and two goals. Without a surveyed arena the old pitch across the Green is used.
+
 ## The whole world in Unreal
 
     powershell -File unreal\test_cycle.ps1 -World

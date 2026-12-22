@@ -1,4 +1,6 @@
 #include "BotPlayer.h"
+#include "NunheadGameMode.h"
+#include "Kismet/GameplayStatics.h"
 #include "NunheadGTA.h"
 #include "Football.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -120,7 +122,10 @@ void ABotPlayer::Think(float Dt)
 		if (DistToBall < 95.f && Cooldown <= 0.f)
 		{
 			const float ToGoal = TargetGoal ? FVector::Dist2D(B, TargetGoal->GetActorLocation()) : 9999.f;
-			const bool bShoot = ToGoal < 1600.f && FMath::FRand() < 0.6f;
+			// shooting range is 16 m on a full pitch, the attacking 40 % of a short one
+			const ANunheadGameMode* Mode = Cast<ANunheadGameMode>(UGameplayStatics::GetGameMode(this));
+			const float Range = Mode && Mode->PitchHalfLength > 0.f ? FMath::Min(1600.f, Mode->PitchHalfLength * 0.8f) : 1600.f;
+			const bool bShoot = ToGoal < Range && FMath::FRand() < 0.6f;
 			const FVector Dir = (AttackDir + FVector(FMath::FRandRange(-0.25f, 0.25f), FMath::FRandRange(-0.25f, 0.25f), 0)).GetSafeNormal2D();
 			Ball->Kick(Dir, bShoot ? 1900.f : 800.f, FMath::FRandRange(-0.3f, 0.3f), bShoot ? 0.2f : 0.05f, TEXT("bot"));
 			Cooldown = bShoot ? 1.2f : 0.45f;
@@ -129,8 +134,18 @@ void ABotPlayer::Think(float Dt)
 	else
 	{
 		const FVector Right = FVector::CrossProduct(FVector::UpVector, AttackDir);
-		const float Lane = (GetUniqueID() % 2 ? 1.f : -1.f) * (500.f + 200.f * FMath::Sin(Phase * 0.7f));
-		const FVector Support = B + AttackDir * 600.f + Right * Lane;
+		// stay on the pitch: the lane narrows to the pitch's width and the spot is held inside the lines
+		const ANunheadGameMode* GM = Cast<ANunheadGameMode>(UGameplayStatics::GetGameMode(this));
+		const float HalfW = GM ? GM->PitchHalfWidth : 1800.f;
+		const float Lane = (GetUniqueID() % 2 ? 1.f : -1.f) * FMath::Min(500.f + 200.f * FMath::Sin(Phase * 0.7f), HalfW * 0.6f);
+		FVector Support = B + AttackDir * 600.f + Right * Lane;
+		if (GM && GM->PitchHalfLength > 0.f)
+		{
+			const FVector Side = FVector::CrossProduct(FVector::UpVector, GM->PitchAxis), Local = Support - GM->PitchCentre;
+			const float Along = FMath::Clamp(FVector::DotProduct(Local, GM->PitchAxis), -GM->PitchHalfLength + 150.f, GM->PitchHalfLength - 150.f);
+			const float Across = FMath::Clamp(FVector::DotProduct(Local, Side), -HalfW + 120.f, HalfW - 120.f);
+			Support = FVector(GM->PitchCentre.X + GM->PitchAxis.X * Along + Side.X * Across, GM->PitchCentre.Y + GM->PitchAxis.Y * Along + Side.Y * Across, Support.Z);
+		}
 		if (FVector::Dist2D(Me, Support) > 120.f) MoveToward(Support, 0.8f);
 	}
 }

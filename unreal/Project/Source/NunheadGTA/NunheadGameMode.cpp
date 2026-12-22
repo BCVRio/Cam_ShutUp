@@ -34,9 +34,10 @@ void ANunheadGameMode::BeginPlay()
 		PitchCentre = (Home->GetActorLocation() + Away->GetActorLocation()) * 0.5f;
 		PitchAxis = (Away->GetActorLocation() - Home->GetActorLocation()).GetSafeNormal2D();
 		PitchHalfLength = FVector::Dist2D(Home->GetActorLocation(), Away->GetActorLocation()) * 0.5f;
+		if (Home->PitchHalfWidth > 0.f) PitchHalfWidth = Home->PitchHalfWidth;
 	}
 	else if (Ball) PitchCentre = Ball->GetActorLocation();
-	UE_LOG(LogNunhead, Log, TEXT("Pitch centre (%.0f, %.0f), half length %.0f"), PitchCentre.X, PitchCentre.Y, PitchHalfLength);
+	UE_LOG(LogNunhead, Log, TEXT("Pitch centre (%.0f, %.0f), axis (%.2f, %.2f), half length %.0f, half width %.0f"), PitchCentre.X, PitchCentre.Y, PitchAxis.X, PitchAxis.Y, PitchHalfLength, PitchHalfWidth);
 	if (Ball)
 	{
 		GroundZ = Ball->GetActorLocation().Z;

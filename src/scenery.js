@@ -54,6 +54,7 @@ export function buildScenery() {
   // --- parks: benches, flower beds, bins; playgrounds on the playground polygons ---
   for (const a of d.areas) {
     if ((a.k !== 'grass' && a.k !== 'cemetery') || !a.c || a.a < 1500) continue;
+    if (world.green && a.n === 'Nunhead Green') continue;   // green.js sets out the Green's own benches
     const n = Math.min(6, Math.max(1, Math.round(a.a / 4000)));
     for (let i = 0; i < n; i++) {
       const ang = rnd() * 6.28, rr = Math.sqrt(a.a) * (0.12 + rnd() * 0.22); const x = a.c[0] + Math.cos(ang) * rr, z = a.c[1] + Math.sin(ang) * rr;

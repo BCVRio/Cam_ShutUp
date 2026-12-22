@@ -10,6 +10,7 @@ import { buildLife, updateLife, walkers, cars, cats } from './life.js';
 import { buildShops, updateShops, interact, talk, choose, closeTalk, shops, nextTab } from './shops.js';
 import { startPenalties } from './football.js';
 import { buildScenery, updateScenery, HOUSE_FADE } from './scenery.js';
+import { buildGreen } from './green.js';
 import { buildInterior, enterShop, leaveShop, updateInterior, interior } from './interior.js';
 import { setEnterHandler } from './shops.js';
 import { MAT } from './core.js';
@@ -89,6 +90,7 @@ async function main() {
   buildShops(); setEnterHandler(enterShop); buildInterior();
   buildLife();
   buildScenery();
+  buildGreen();
   buildGrass();
   setupObject(scene);
   initPost(); applyViewport();

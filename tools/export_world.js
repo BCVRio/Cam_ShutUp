@@ -87,7 +87,7 @@ function skipRoots() {
 }
 const _bb = new THREE.Box3();
 function skipReason(o, roots) {
-  for (let p = o; p; p = p.parent) if (roots.has(p)) return 'actor';
+  for (let p = o; p; p = p.parent) { if (roots.has(p)) return 'actor'; if (p.userData && p.userData.noExport) return 'browser only'; }
   const mats = materialsOf(o); if (!mats.length) return 'no material';
   for (const m of mats) {
     if (m.isMeshBasicMaterial && m.transparent) return 'marker';          // shop beams, doorway mats, rings, cage wire grid

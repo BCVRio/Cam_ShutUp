@@ -29,11 +29,13 @@ int32 AGrassField::Scatter(AActor* Surface, UStaticMesh* ClumpMesh)
 	FCollisionQueryParams P(SCENE_QUERY_STAT(GrassScatter), false, this);
 	TArray<FTransform> Placed; Placed.Reserve(FMath::Min(400000, int32((Extent.X * 2 / Step + 1) * (Extent.Y * 2 / Step + 1))));
 	const float Top = Origin.Z + Extent.Z + 200.f, Drop = Extent.Z * 2.f + 400.f;
+	const float ClearC = FMath::Cos(FMath::DegreesToRadians(ClearYaw)), ClearS = FMath::Sin(FMath::DegreesToRadians(ClearYaw));
 	for (float X = Origin.X - Extent.X; X <= Origin.X + Extent.X; X += Step)
 		for (float Y = Origin.Y - Extent.Y; Y <= Origin.Y + Extent.Y; Y += Step)
 		{
 			const FVector Start(X + R.FRandRange(-Step * 0.5f, Step * 0.5f), Y + R.FRandRange(-Step * 0.5f, Step * 0.5f), Top);
-			if (ClearHalfExtent.X > 0.f && FMath::Abs(Start.X - ClearCentre.X) < ClearHalfExtent.X && FMath::Abs(Start.Y - ClearCentre.Y) < ClearHalfExtent.Y) continue;   // the pitch stays mown
+			const float DX = Start.X - ClearCentre.X, DY = Start.Y - ClearCentre.Y;
+			if (ClearHalfExtent.X > 0.f && FMath::Abs(DX * ClearC + DY * ClearS) < ClearHalfExtent.X && FMath::Abs(DY * ClearC - DX * ClearS) < ClearHalfExtent.Y) continue;   // the pitch stays mown
 			FHitResult Hit;
 			if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, Start - FVector(0, 0, Drop), ECC_Visibility, P)) continue;
 			if (Hit.GetActor() != Surface || Hit.ImpactNormal.Z < MaxSlope) continue;

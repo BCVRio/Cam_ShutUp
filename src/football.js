@@ -255,7 +255,8 @@ function makeFootballer(kit) {
 // ---------------------------------------------------------------------------
 function makeArena(opts) {
   const a = { id: opts.id, name: opts.name, rect: opts.rect, y: opts.y, goals: [], bots: [], ball: null, match: null, mode: opts.mode, walls: [], homeSide: -1, targets: [] };
-  (world.noTree = world.noTree || []).push({ x: opts.rect.x, z: opts.rect.z, ang: opts.rect.ang, len: opts.rect.len + 12, wid: opts.rect.wid + 8 });   // keep trees off the pitches and out of the goalmouths
+  const tp = opts.treePad || [12, 8];
+  (world.noTree = world.noTree || []).push({ x: opts.rect.x, z: opts.rect.z, ang: opts.rect.ang, len: opts.rect.len + tp[0], wid: opts.rect.wid + tp[1] });   // keep trees off the pitches and out of the goalmouths
   a.ball = new Ball(opts.rect.x, opts.y + 1.5, opts.rect.z);
   a.ball.home.set(opts.rect.x, opts.y + 1, opts.rect.z);
   arenas.push(a);
@@ -316,17 +317,20 @@ export function buildArenas() {
     for (let i = -2; i <= 2; i++) for (const sv of [-1, 1]) { const [x, z] = rot(i * r.len / 4, sv * r.wid / 2, r.ang); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), new THREE.MeshStandardMaterial({ color: 0xff7a00 })); cone.position.set(r.x + x, y + 0.2, r.z + z); scene.add(cone); }
     a.teamHome = 'CAM'; a.teamAway = 'PARK KEEPER';
   }
-  // --- Nunhead Green: street football + target boards ---
+  // --- Nunhead Green: a small pitch marked out on the main lawn, lying along the Green (surveyed by tools/green_plan.py
+  //     so it clears the railings, the paths and the trees), with three targets to knock down in the far goal ---
   {
-    const w = W.nunhead; const r = fitInArea(w.x, w.z, 26, 16) || { x: w.x + 4, z: w.z + 8, ang: -0.6, len: 26, wid: 16 };
-    const y = addFlatZone(r.x, r.z, 20, 14) + 0.1;
-    const a = makeArena({ id: 'nunhead', name: 'Nunhead Green', rect: r, y, mode: 'targets' });
-    a.goals.push(makeGoal(r, y, 1, 3.6, 1.8, 1.0, 0.05));
-    // three target boards to knock down at the other end
+    const w = W.nunhead; const gp = world.green && world.green.pitch;
+    const r = gp ? { x: gp.x, z: gp.z, ang: gp.ang, len: gp.len, wid: gp.wid } : fitInArea(w.x, w.z, 26, 16) || { x: w.x + 4, z: w.z + 8, ang: -0.6, len: 26, wid: 16 };
+    const y = addFlatZone(r.x, r.z, Math.hypot(r.len / 2 + 2, r.wid / 2) + 1, 12) + 0.1;
+    const a = makeArena({ id: 'nunhead', name: 'Nunhead Green', rect: r, y, mode: 'targets', treePad: gp ? [4.8, 2.4] : null });
+    pitchLines(r, y - 0.07, false);
+    // the goals and targets are the browser game's own: the Unreal level stands its goals on the same pitch (world.json)
+    for (const s of [-1, 1]) { const g = makeGoal(r, y, s, 3.6, 1.8, 1.0, 0.05); g.mesh.userData.noExport = true; a.goals.push(g); }
     for (let i = -1; i <= 1; i++) {
-      const [x, z] = rot(-r.len / 2 + 1, i * 4, r.ang);
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 1.4), new THREE.MeshStandardMaterial({ color: [0xff3b5c, 0xffd83d, 0x2fb0ff][i + 1], roughness: 0.6 }));
-      board.position.set(r.x + x, y + 0.6, r.z + z); board.rotation.y = -r.ang; board.castShadow = true; scene.add(board);
+      const [x, z] = rot(r.len / 2 + 0.45, i * 1.15, r.ang);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 1.0), new THREE.MeshStandardMaterial({ color: [0xff3b5c, 0xffd83d, 0x2fb0ff][i + 1], roughness: 0.6 }));
+      board.position.set(r.x + x, y + 0.6, r.z + z); board.rotation.y = -r.ang; board.castShadow = true; board.userData.noExport = true; scene.add(board);
       a.targets.push({ mesh: board, x: r.x + x, z: r.z + z, up: true, t: 0 });
     }
     a.teamHome = 'CAM'; a.teamAway = 'TARGETS';

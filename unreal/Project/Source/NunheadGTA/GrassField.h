@@ -24,6 +24,7 @@ public:
 	// a rectangle kept clear (the pitch): world centre and half extents in cm, zero extents = nothing cleared
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Grass") FVector ClearCentre = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Grass") FVector2D ClearHalfExtent = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Grass") float ClearYaw = 0.f;      // degrees: which way the rectangle's X side runs
 	// Drops clumps over Surface's bounds wherever a downward trace lands on Surface itself. Returns how many were placed.
 	UFUNCTION(BlueprintCallable, CallInEditor, Category="Grass") int32 Scatter(AActor* Surface, UStaticMesh* ClumpMesh);
 };

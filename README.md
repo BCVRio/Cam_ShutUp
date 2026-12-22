@@ -40,8 +40,9 @@ The page loads Three.js from jsDelivr and every asset from `public/`.
 All four are in one connected map (about 1.3 km by 0.9 km around Nunhead and
 Telegraph Hill). Walk, or pick a world from the menu to drop straight in.
 
-- **Nunhead** — Nunhead Green, the station, Evelina Road, the terraces. Knock
-  down the target boards on the green.
+- **Nunhead** — Nunhead Green, the station, Evelina Road, the terraces. A small
+  pitch is marked out along the Green's main lawn: knock down the three target
+  boards standing in the far goal.
 - **Bosco FC Stadium** — a full-size pitch on the site of the real pitch at St
   Thomas the Apostle College, wrapped in a two-tier all-seater bowl in the
   Emirates / Camp Nou mould: executive boxes between the tiers, a cantilever
@@ -123,9 +124,35 @@ Rovers keeper.
 The opposition and your team-mates play properly now: the nearest outfield
 player on each team chases the ball while the others take up support
 positions between the ball and the goal they attack, they dribble with short
-passes and shoot once they are inside the attacking third. The Nunhead Green
-and Dr Harold Moody Park pitches are fitted inside the real green polygons
-from the map, so the goals are on the grass rather than the pavement.
+passes and shoot once they are inside the attacking third. The Dr Harold
+Moody Park pitch is fitted inside the real green polygon from the map, so the
+goals are on the grass rather than the pavement.
+
+### Nunhead Green
+
+The Green is surveyed rather than guessed. Its OpenStreetMap outline reaches
+into the carriageways the game draws, which once put its boundary fence down
+the middle of the road and left no honest rectangle of grass for a pitch.
+`tools/green_plan.py` works out what is really lawn once the roads, pavements
+and paths are drawn and writes `public/maps/green.json`:
+
+- the **pitch**: the largest small-sided pitch (26 m by 12 m) that fits the
+  main lawn, lying along the Green, clear of the railings, the paths and every
+  tree but the clump of three in the middle of the lawn;
+- the **railings**: low black railings along both roads, open wherever a path
+  comes in, and the mint railing round the play area with its two gates;
+- the play area's surface, the gravel circle with the flagpole, the benches.
+
+`src/green.js` builds all of that, and `src/football.js` puts the pitch, its
+lines and two goals on the surveyed rectangle. The export carries the pitch in
+`world.json`, and the Unreal level stands its own goals, ball and both teams on
+the same rectangle, so the two games agree about where the Green's pitch is.
+Footways also stop at a carriageway now, so a path mapped along a kerb no
+longer paves a lane of the road.
+
+```
+python tools/green_plan.py --png plan.png    # the survey, and a picture of it
+```
 
 ## The ball
 
@@ -197,6 +224,7 @@ src/football.js          arenas, goals, keepers, bots, matches, penalties
 src/player.js            controller, camera, input, outfit loading
 src/props.js             Higgsfield/Meshy GLB props instanced across the map (trees, houses, cars, benches)
 src/scenery.js           places the props: trees, house modules, parked cars, shelters, playgrounds, flower beds
+src/green.js             Nunhead Green from its survey: railings, play area, flagpole, benches
 src/life.js              street life: walkers, cars that brake for people, cats, birds, pigeons
 src/npc.js               rigged non-player characters, cloned per instance (shopkeepers, players, referee)
 src/shops.js             shops: beacons, doorway mats, compass, the counter screen
@@ -206,6 +234,7 @@ src/locker.js            outfits, hats, back bling and auras
 src/ui.js                menu, minimap, big map, settings
 src/game.js              main loop
 tools/build_map.py       OSM + elevation → public/maps/selondon.json
+tools/green_plan.py      the survey of Nunhead Green → public/maps/green.json (pitch, railings, play area)
 public/models            Cam's GLB models (one per outfit)
 public/audio             voice lines and music
 public/textures, art     Higgsfield-generated textures, key art, postcards
