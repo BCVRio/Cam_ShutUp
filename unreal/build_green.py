@@ -276,51 +276,55 @@ def import_area(name):
 def leaf_materials(paths=None):
     """The trees' crowns (tools/make_trees.py) come in with a plain masked material, so the shaded side of every leaf
     card is black. Each 'leaves_*' slot gets an instance of M_Leaves instead: masked, lit with the two-sided foliage
-    model so sunlight comes through a leaf, single-sided because the cards are already modelled front and back."""
+    model so sunlight comes through a leaf, single-sided because the cards are already modelled front and back.
+    The master and its instances are made afresh every time: a rebuild replaces the leaf textures, and a master left
+    pointing at a texture that is gone no longer compiles (the crowns then show the grey default material)."""
     mel = unreal.MaterialEditingLibrary; eal = unreal.EditorAssetLibrary
     if paths is None: paths = eal.list_assets('/Game/Nunhead', recursive=True)
-    mpath = MAT_DIR + '/M_Leaves'; master = unreal.load_asset(mpath) if eal.does_asset_exist(mpath) else None
-    if master is not None and not master.get_editor_property('used_with_instanced_static_meshes'):
-        master.set_editor_property('used_with_instanced_static_meshes', True); mel.recompile_material(master); eal.save_loaded_asset(master)
-    done = {}; slots = 0
+    def texture_of(m):
+        if not isinstance(m, unreal.MaterialInstanceConstant): return None
+        names = [str(n) for n in mel.get_texture_parameter_names(m)]
+        for nm in sorted(names, key=lambda n: (n != 'Leaf', 'base' not in n.lower())):
+            t = mel.get_material_instance_texture_parameter_value(m, nm)
+            if t and t.get_path_name().startswith('/Game'): return t
+        return None
+    todo = []; tex = {}
     for p in paths:
         a = unreal.load_asset(p)
         if not isinstance(a, unreal.StaticMesh): continue
         for i, sm in enumerate(a.get_editor_property('static_materials')):
-            m = sm.material_interface
-            if m is None or not m.get_name().startswith('leaves') or m.get_name().startswith('MI_'): continue
-            kind = re.sub(r'[^a-z_].*$', '', m.get_name())   # leaves_plane, leaves_plane_1 -> leaves_plane
-            kind = re.sub(r'_+$', '', kind)
-            if kind not in done:
-                tex = None
-                try:
-                    for nm in mel.get_texture_parameter_names(m):
-                        t = mel.get_material_instance_texture_parameter_value(m, nm) if isinstance(m, unreal.MaterialInstanceConstant) else None
-                        if t and t.get_path_name().startswith('/Game') and 'base' in str(nm).lower(): tex = t; break
-                    if tex is None:
-                        for nm in mel.get_texture_parameter_names(m):
-                            t = mel.get_material_instance_texture_parameter_value(m, nm) if isinstance(m, unreal.MaterialInstanceConstant) else None
-                            if t and t.get_path_name().startswith('/Game'): tex = t; break
-                except Exception as e: log('leaves: %s on %s' % (e, m.get_name()))
-                if tex is None: log('leaves: no texture found on %s, keeping the import material' % m.get_path_name()); done[kind] = None; continue
-                if master is None:
-                    master = tools.create_asset('M_Leaves', MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
-                    master.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); master.set_editor_property('two_sided', False); master.set_editor_property('opacity_mask_clip_value', 0.42)
-                    master.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-                    master.set_editor_property('used_with_instanced_static_meshes', True)   # the trees are PropCluster instances; a game build cannot set this itself
-                    ts = mel.create_material_expression(master, unreal.MaterialExpressionTextureSampleParameter2D, -700, 0); ts.set_editor_property('parameter_name', 'Leaf'); ts.set_editor_property('texture', tex)
-                    mel.connect_material_property(ts, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR); mel.connect_material_property(ts, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
-                    rough = mel.create_material_expression(master, unreal.MaterialExpressionConstant, -700, 300); rough.set_editor_property('r', 0.75); mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
-                    k = mel.create_material_expression(master, unreal.MaterialExpressionConstant, -700, 420); k.set_editor_property('r', 0.7)
-                    mul = mel.create_material_expression(master, unreal.MaterialExpressionMultiply, -400, 380)
-                    mel.connect_material_expressions(ts, 'RGB', mul, 'A'); mel.connect_material_expressions(k, '', mul, 'B'); mel.connect_material_property(mul, '', unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
-                    mel.recompile_material(master); eal.save_loaded_asset(master)
-                name = 'MI_' + kind; ipath = MAT_DIR + '/' + name
-                mi = unreal.load_asset(ipath) if eal.does_asset_exist(ipath) else tools.create_asset(name, MAT_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-                mel.set_material_instance_parent(mi, master); mel.set_material_instance_texture_parameter_value(mi, 'Leaf', tex)
-                mel.update_material_instance(mi); eal.save_loaded_asset(mi); done[kind] = mi
-            if done.get(kind): a.set_material(i, done[kind]); slots += 1; eal.save_loaded_asset(a)
-    log('leaves: %d crown slots on %s' % (slots, sorted(k for k, v in done.items() if v)))
+            m = sm.material_interface; nm = m.get_name() if m else ''
+            if nm.startswith('MI_leaves'): nm = nm[3:]
+            if not nm.startswith('leaves'): continue
+            kind = re.sub(r'_+$', '', re.sub(r'[^a-z_].*$', '', nm))   # leaves_plane, leaves_plane_1 -> leaves_plane
+            try: t = texture_of(m)
+            except Exception as e: t = None; log('leaves: %s on %s' % (e, m.get_name()))
+            if t is not None: tex.setdefault(kind, t)
+            todo.append((a, i, kind))
+    if not tex: log('leaves: no crown textures found, the import materials stay'); return
+    for q in [MAT_DIR + '/MI_' + k for k in tex] + [MAT_DIR + '/M_Leaves']:
+        if eal.does_asset_exist(q): eal.delete_asset(q)
+    master = tools.create_asset('M_Leaves', MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    master.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); master.set_editor_property('two_sided', False); master.set_editor_property('opacity_mask_clip_value', 0.42)
+    master.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    ts = mel.create_material_expression(master, unreal.MaterialExpressionTextureSampleParameter2D, -700, 0); ts.set_editor_property('parameter_name', 'Leaf'); ts.set_editor_property('texture', next(iter(tex.values())))
+    mel.connect_material_property(ts, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR); mel.connect_material_property(ts, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
+    rough = mel.create_material_expression(master, unreal.MaterialExpressionConstant, -700, 300); rough.set_editor_property('r', 0.75); mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    k = mel.create_material_expression(master, unreal.MaterialExpressionConstant, -700, 420); k.set_editor_property('r', 0.7)
+    mul = mel.create_material_expression(master, unreal.MaterialExpressionMultiply, -400, 380)
+    mel.connect_material_expressions(ts, 'RGB', mul, 'A'); mel.connect_material_expressions(k, '', mul, 'B'); mel.connect_material_property(mul, '', unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
+    # the trees are drawn as instances (PropCluster), and a game build cannot switch that usage on by itself
+    master.set_editor_property('used_with_instanced_static_meshes', True)
+    mel.recompile_material(master); eal.save_loaded_asset(master)
+    inst = {}
+    for kind, t in tex.items():
+        mi = tools.create_asset('MI_' + kind, MAT_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mel.set_material_instance_parent(mi, master); mel.set_material_instance_texture_parameter_value(mi, 'Leaf', t)
+        mel.update_material_instance(mi); eal.save_loaded_asset(mi); inst[kind] = mi
+    slots = 0
+    for a, i, kind in todo:
+        if kind in inst: a.set_material(i, inst[kind]); eal.save_loaded_asset(a); slots += 1
+    log('leaves: %d crown slots on %s' % (slots, sorted(inst)))
 
 def cluster_props(min_count=8):
     """Fold the StaticMeshActors that share a mesh (house modules, garden walls, trees, lamps, parked cars, bins) into
