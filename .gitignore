@@ -14,3 +14,6 @@ unreal/characters/
 # phone originals next to their JPEG copies (tools/photo_index.py)
 reference/**/*.HEIC
 reference/**/*.MOV
+
+# working files of tools/make_trees.py (leaf textures, bark at 512)
+tools/.trees/

@@ -199,6 +199,7 @@ export function initLighting() {
   } catch (e) { console.warn('CSM unavailable', e); csm = null; }
 }
 export function setupMaterial(m) { if (csm && m && m.isMeshStandardMaterial && !m.userData.csm) { csm.setupMaterial(m); m.userData.csm = true; } return m; }
+export const cutouts = new Set();   // meshes with cut-out (alpha-tested) materials
 export function setupObject(root) { if (!csm) return; root.traverse((o) => { if (o.material) { if (Array.isArray(o.material)) o.material.forEach(setupMaterial); else setupMaterial(o.material); } }); }
 
 // Image-based lighting from the Higgsfield sky panorama
@@ -247,6 +248,8 @@ export function initPost() {
       gtao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1, thickness: 1, scale: 1.0, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, radiusExponent: 1, rings: 2, samples: 16 });
       gtao.blendIntensity = 0.85; composer.addPass(gtao);
+      // the pass draws the scene with one plain material, so a cut-out leaf card would shade as a solid square: leave those out
+      const hide = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = () => { hide(); for (const o of cutouts) o.visible = false; };
     }
     bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.28, 0.5, 0.93); composer.addPass(bloom);
     composer.addPass(new OutputPass());

@@ -1,6 +1,6 @@
 // Props: Higgsfield/Meshy-generated GLB models placed many times over the map (trees, house modules, parked cars,
 // benches, bins, shelters, playgrounds). Each prop becomes one InstancedMesh per material so a thousand trees is a few draw calls.
-import { THREE, CFG, scene, urlParams, setupObject, Q, QU } from './core.js';
+import { THREE, CFG, scene, urlParams, setupObject, cutouts, Q, QU } from './core.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 
 // name -> { url, size: target height in metres (or width when 'w'), yaw: extra rotation so the model's front faces +z }
@@ -70,9 +70,9 @@ function ensurePool(name, cap) {
   pool = { inst: [], cap: newCap, n: 0 };
   for (const { geometry, material } of info.meshes) {
     const im = new THREE.InstancedMesh(geometry, material, newCap); im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
-    setupObject(im); scene.add(im); pool.inst.push(im);
+    setupObject(im); scene.add(im); pool.inst.push(im); if (material && material.alphaTest > 0) cutouts.add(im);
   }
-  if (old) { for (let i = 0; i < old.n; i++) { old.inst[0].getMatrixAt(i, _m); for (const im of pool.inst) im.setMatrixAt(i, _m); } pool.n = old.n; for (const im of old.inst) { scene.remove(im); } }
+  if (old) { for (let i = 0; i < old.n; i++) { old.inst[0].getMatrixAt(i, _m); for (const im of pool.inst) im.setMatrixAt(i, _m); } pool.n = old.n; for (const im of old.inst) { scene.remove(im); cutouts.delete(im); } }
   for (const im of pool.inst) { im.count = pool.n; im.instanceMatrix.needsUpdate = true; }
   pools[name] = pool; return pool;
 }

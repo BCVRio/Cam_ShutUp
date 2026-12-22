@@ -89,20 +89,24 @@ def import_character(path, dest, base, top=RUN_SPEED):
 
 def tune_static_meshes(paths):
     sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem) if hasattr(unreal, 'StaticMeshEditorSubsystem') else None
-    n = 0
+    n = 0; nl = 0
     for p in paths:
         a = unreal.load_asset(p)
         if not isinstance(a, unreal.StaticMesh): continue
+        # a tree's crown is leaf cards with a cut-out material (tools/make_trees.py): nothing to walk into or kick
+        # against, and thin cards are better left out of Nanite
+        leaves = any(sm.material_interface and sm.material_interface.get_name().startswith('leaves') for sm in a.get_editor_property('static_materials'))
         try:   # walkable, kickable: use the real triangles for collision
             bs = a.get_editor_property('body_setup')
-            if bs: bs.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            if bs: bs.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX if leaves else unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            if leaves: nl += 1
         except Exception as e: log('collision: %s' % e)
         try:
-            if sms and os.environ.get('NANITE', '1') == '1' and not a.get_editor_property('nanite_settings').enabled:
+            if not leaves and sms and os.environ.get('NANITE', '1') == '1' and not a.get_editor_property('nanite_settings').enabled:
                 s = unreal.MeshNaniteSettings(); s.enabled = True; sms.set_nanite_settings(a, s, True)
         except Exception as e: log('nanite: %s' % e)
         n += 1
-    log('tuned %d static meshes' % n)
+    log('tuned %d static meshes (%d leaf crowns without collision)' % (n, nl))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Street materials: the export carries one downsized copy of its texture per object (many at 256 or 512, none above

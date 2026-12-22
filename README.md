@@ -67,8 +67,8 @@ Victorian bay-fronted, Edwardian red brick) and the shops get real shopfronts.
 ## Modelled scenery (Higgsfield → Meshy)
 
 Every piece of scenery that isn't a flat surface is now a Higgsfield concept
-turned into a 3D model with Meshy and instanced across the map: London plane,
-oak and cherry trees; Victorian and Edwardian terrace house modules that
+turned into a 3D model with Meshy and instanced across the map (the trees are
+the exception, see below): Victorian and Edwardian terrace house modules that
 replace the textured boxes on the regular rows near Cam (the boxes stay in the
 distance and are cut away up close); parked hatchbacks and vans on the
 residential streets; bus shelters at the real bus stops; benches, bins and
@@ -77,6 +77,23 @@ the same car models. The locker's hats and back bling are modelled the same
 way (cap, crown, headphones, beanie, halo, kit bag, angel wings, balloons,
 knight shield, jetpack, the Nunhead cat), with thumbnails from their concepts,
 and the auras are additive sprite rings with rising sparks.
+
+### Trees (Blender)
+
+The London plane, oak and flowering cherry are built by `tools/make_trees.py`,
+which draws a leaf texture per species and then runs Blender headless on
+itself. Each tree is a branching trunk in the shared bark and a crown of leaf
+sprays: flat cards carrying a painted sprig with a cut-out edge, radiating from
+the branch ends, with normals that follow the crown so it shades as one soft
+mass. Cards are modelled front and back, so the material stays single-sided
+and the browser game and Unreal light it alike. The ambient-occlusion pass
+skips cut-out meshes (it would shade each card as a solid square), and Unreal
+imports the crowns without collision or Nanite.
+
+```
+python tools/make_trees.py            # public/models/prop_tree_{plane,oak,cherry}.glb
+python tools/make_trees.py --sheet    # also tools/.trees/leaf_sheet.png, the three sprigs side by side
+```
 
 ## Shops, talking and cards
 
@@ -234,6 +251,7 @@ src/locker.js            outfits, hats, back bling and auras
 src/ui.js                menu, minimap, big map, settings
 src/game.js              main loop
 tools/build_map.py       OSM + elevation → public/maps/selondon.json
+tools/make_trees.py      the trees, built in Blender → public/models/prop_tree_*.glb
 tools/green_plan.py      the survey of Nunhead Green → public/maps/green.json (pitch, railings, play area)
 public/models            Cam's GLB models (one per outfit)
 public/audio             voice lines and music
