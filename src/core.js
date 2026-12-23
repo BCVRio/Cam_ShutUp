@@ -1,4 +1,4 @@
-// Cam's Shut Up: SE London — shared core (config, audio, renderer, materials, player state).
+// Cam's Footie Adventures: SE London — shared core (config, audio, renderer, materials, player state).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js/+esm';
 import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js/+esm';

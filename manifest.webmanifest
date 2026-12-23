@@ -1,6 +1,6 @@
 {
-  "name": "Cam's Shut Up SE London",
-  "short_name": "Cam SE London",
+  "name": "Cam's Footie Adventures SE London",
+  "short_name": "Cam's Footie",
   "description": "Open-world football game set in a real slice of south-east London, starring Cam.",
   "start_url": "./index.html",
   "display": "fullscreen",

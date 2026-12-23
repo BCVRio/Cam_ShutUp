@@ -1,4 +1,4 @@
-# Cam's Shut Up: SE London
+# Cam's Footie Adventures: SE London
 
 An open-world football game starring Cam, set in a real slice of south-east
 London rebuilt street by street from OpenStreetMap data. He says **"shut up"** in his

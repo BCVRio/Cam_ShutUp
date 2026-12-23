@@ -2,7 +2,7 @@
   "FileVersion": 3,
   "EngineAssociation": "5.4",
   "Category": "",
-  "Description": "Nunhead GTA: Cam's Shut Up SE London, rebuilt in Unreal",
+  "Description": "Nunhead GTA: Cam's Footie Adventures SE London, rebuilt in Unreal",
   "Modules": [
     { "Name": "NunheadGTA", "Type": "Runtime", "LoadingPhase": "Default", "AdditionalDependencies": [ "Engine", "EnhancedInput", "AIModule" ] }
   ],

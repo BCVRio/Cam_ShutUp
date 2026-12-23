@@ -1,4 +1,4 @@
-// Cam's Shut Up: SE London — main loop.
+// Cam's Footie Adventures: SE London — main loop.
 import { applyTimeOfDay, tod } from './core.js';
 import { THREE, CFG, IS_TOUCH, $, player, renderer, scene, camera, applyQuality, applyViewport, initAudio, unlockAudio, buildMaterials, say, shutUp, synth, showToast, feed, addScore, bus, urlParams, toggleMusic, TEX, Q, render, initLighting, loadEnvironment, initPost, setupObject, loadTexture } from './core.js';
 import { loadWorld, buildWorld, nearestWorld, groundAt, world, buildGrass, updateGrass } from './map.js';
