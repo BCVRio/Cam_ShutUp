@@ -47,7 +47,7 @@ if eng:
 for fn in ['build_green.py', 'fix_rig.py', 'nunhead_green.glb', 'grass_card.glb', 'pitch.json', 'detail_normal.png', 'bird.glb']:
     src = os.path.join(here, fn)
     if os.path.exists(src): shutil.copy2(src, os.path.join(dest, fn)); print('copied', fn)
-    else: print('MISSING', fn, '- pull the latest cam-shutup-game branch' + (' and run make_grass.py' if fn.startswith('grass') else ''))
+    else: print('MISSING', fn, '- pull the latest footie-game branch' + (' and run make_grass.py' if fn.startswith('grass') else ''))
 
 editor = ''
 for _, e in reversed(eng):
