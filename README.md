@@ -225,6 +225,16 @@ chimney stacks built from their real footprints.
   that into terrain, textured building blocks with street-level facades,
   roads with pavements and markings, railway, fences, trees, lamps, street
   signs, pubs and shops. Map data © OpenStreetMap contributors (ODbL).
+- **Heights and roofs** — `tools/lidar_roofs.py` measures every building from the
+  Environment Agency's open 1 m LIDAR (surface model minus terrain model, fetched
+  from the Defra coverage service and cached in `tools/.lidar/`). It slides the
+  footprints over the survey to line them up, fits each one a flat roof and a
+  pitched roof with a ridge along either side, keeps the better fit, and evens
+  the answer out along each terrace row. `public/maps/roofs.json` holds the eave
+  height, ridge rise, ridge direction and ridge offset per building; the game
+  builds walls to the eave and a slate gable or a flat roof behind a parapet
+  to match, and sizes the modelled houses to the ridge. Contains public sector
+  information licensed under the Open Government Licence v3.0.
 - **Cam** — his likeness comes from a short video, turned into concept art and
   a rigged, animated PBR model with Higgsfield (image generation, image-to-3D,
   rigging). Five outfits live in the Locker.

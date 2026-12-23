@@ -17,3 +17,4 @@ reference/**/*.MOV
 
 # working files of tools/make_trees.py (leaf textures, bark at 512)
 tools/.trees/
+tools/.lidar/

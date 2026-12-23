@@ -184,7 +184,7 @@ function buildRail(d) {
 
 function buildBuildings(d) {
   const lists = { terrace: [], terraceB: [], terraceC: [], terraceMod: [], shopfront: [], flats: [], brick: [], concrete: [], stone: [] }; const roofs = [];
-  world.modules = []; const roofsMod = [];
+  world.modules = []; const roofsMod = [], roofsFlat = [];
   const shopPts = d.pois.filter((p) => p.n && (p.k.startsWith('shop:') || p.k === 'cafe' || p.k === 'restaurant' || p.k === 'pub' || p.k === 'fast_food')); let styleSeed = 0;
   const rnd = seededRandom(42);
   const tint = new THREE.Color();
@@ -226,7 +226,7 @@ function buildBuildings(d) {
     const pcx = p.reduce((s, q) => s + q[0], 0) / p.length, pcz = p.reduce((s, q) => s + q[1], 0) / p.length;
     const photo = facades.length ? p.map(([ax, az], i) => { const [bx, bz] = p[(i + 1) % p.length]; return facadeFor(ax, az, bx, bz, pcx, pcz); }) : null;
     let photoH = 0; if (photo) for (const m of photo) if (m) photoH = Math.max(photoH, m.f.height);
-    const base = minY - 2.5, top = minY + (photoH || b.h);
+    const rf = b.roof || null; const base = minY - 2.5, top = minY + (photoH || (rf ? rf[0] : b.h));
     let matKey = b.k === 'flats' ? 'flats' : b.k === 'terrace' || b.k === 'commercial' ? 'terrace' : b.k === 'church' ? 'stone' : b.k === 'school' || b.k === 'civic' ? 'brick' : b.k === 'shed' ? 'concrete' : 'concrete';
     if (matKey === 'terrace') {
       // shops get a shopfront; the rest of the terraces alternate between three street styles so rows don't repeat
@@ -238,7 +238,7 @@ function buildBuildings(d) {
         const r = pitchRect(p); const ratio = polyArea(p) / (r.len * r.wid);
         if (ratio > 0.78 && r.wid >= 6 && r.wid <= 14 && r.len >= 4.5 && r.len <= 120) {
           const nd = nearestRoadInfo(d, r.x, r.z); const vx = -Math.sin(r.ang), vz = Math.cos(r.ang); const side = Math.sign((nd.px - r.x) * vx + (nd.pz - r.z) * vz) || 1;
-          world.modules.push({ x: r.x, z: r.z, ang: r.ang, len: r.len, wid: r.wid, h: b.h, base: minY - 0.05, front: [vx * side, vz * side], style: styleSeed % 2 });
+          world.modules.push({ x: r.x, z: r.z, ang: r.ang, len: r.len, wid: r.wid, h: rf ? rf[0] + (rf[1] || 1.6) : b.h, base: minY - 0.05, front: [vx * side, vz * side], style: styleSeed % 2 });
           matKey = 'terraceMod';
         }
       }
@@ -267,8 +267,8 @@ function buildBuildings(d) {
       uvs.push(0, v0, uw, v0, uw, vh + v0, 0, vh + v0);
       index.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3); vi += 4;
     }
-    // roof cap
-    try {
+    // roof cap (a surveyed building gets a proper roof below instead)
+    if (!rf) try {
       const tri = THREE.ShapeUtils.triangulateShape(p.map(([x, z]) => new THREE.Vector2(x, z)), []);
       const rv = vi; for (const [x, z] of p) { positions.push(x, top, z); normals.push(0, 1, 0); colors.push(1, 1, 1); uvs.push(x / 3, z / 3); }
       for (const t of tri) index.push(rv + t[0], rv + t[2], rv + t[1]);
@@ -278,8 +278,12 @@ function buildBuildings(d) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); g.setIndex(index);
     lists[matKey].push(g);
     // pitched slate roofs with chimney stacks on the terraces; flat slab where the footprint is too irregular
-    if (matKey === 'terraceMod') roofsMod.push(polygonFlat(p, top + 0.02, 0.3));
-    else if (b.k === 'terrace' || b.k === 'commercial') { if (!(Q() && gableRoof(p, top, roofs, lists, tint))) roofs.push(polygonFlat(p, top + 0.02, 0.3)); }
+    // a surveyed roof is pitched along the ridge the survey found, or flat behind the parapet the walls make
+    const house = b.k === 'terrace' || b.k === 'commercial';
+    if (rf && matKey === 'terraceMod') { if (!(Q() && rf[1] && gableRoof(p, top, roofsMod, lists, tint, { rise: rf[1], axis: rf[2], off: rf[3], ends: matKey }))) roofsMod.push(polygonFlat(p, top + 0.02, 0.3)); }
+    else if (rf) { if (!(Q() && rf[1] && gableRoof(p, top, roofs, lists, tint, { rise: rf[1], axis: rf[2], off: rf[3], ends: matKey, chimneys: house }))) roofsFlat.push(polygonFlat(p, top - 0.35, 0.3)); }
+    else if (matKey === 'terraceMod') roofsMod.push(polygonFlat(p, top + 0.02, 0.3));
+    else if (house) { if (!(Q() && gableRoof(p, top, roofs, lists, tint))) roofs.push(polygonFlat(p, top + 0.02, 0.3)); }
     // collision
     let minx = 1e9, minz = 1e9, maxx = -1e9, maxz = -1e9; for (const [x, z] of p) { minx = Math.min(minx, x); maxx = Math.max(maxx, x); minz = Math.min(minz, z); maxz = Math.max(maxz, z); }
     const poly = { p, minx, minz, maxx, maxz, top, name: b.n, k: b.k };
@@ -291,6 +295,7 @@ function buildBuildings(d) {
   for (const k in photoLists) { const m = addMerged(photoLists[k], photoMats[k], true, true); if (m) m.material.side = THREE.DoubleSide; }
   addMerged(roofsMod, MAT.slateFar, false, true);
   addMerged(roofs, MAT.slate, false, true);
+  if (roofsFlat.length) { const felt = MAT.concrete.clone(); felt.color.set(0x6c7076); felt.name = 'roof_flat'; addMerged(roofsFlat, felt, false, true); }
 }
 
 function buildAreas(d) {
@@ -327,31 +332,35 @@ function buildFences(d) {
 }
 
 function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, z1] = p[i], [x2, z2] = p[(i + 1) % p.length]; a += x1 * z2 - x2 * z1; } return Math.abs(a) / 2; }
-function gableRoof(p, top, roofs, lists, tint) {
-  const r = pitchRect(p); if (r.wid < 4 || r.wid > 17 || r.len < 4) return false;
-  if (polyArea(p) / (r.len * r.wid) < 0.72) return false;
+// opt (from the survey): rise of the ridge, axis 1 = ridge across the rectangle, off = ridge off the middle,
+// ends = which wall list takes the gable ends, chimneys. Without opt: a terrace's guessed roof along its length.
+function gableRoof(p, top, roofs, lists, tint, opt = null) {
+  const r = pitchRect(p);
+  if (opt) { if (polyArea(p) / (r.len * r.wid) < 0.68) return false; if (opt.axis) { r.ang += Math.PI / 2; const l = r.len; r.len = r.wid; r.wid = l; } if (r.wid < 3 || r.wid > 26) return false; }
+  else { if (r.wid < 4 || r.wid > 17 || r.len < 4) return false; if (polyArea(p) / (r.len * r.wid) < 0.72) return false; }
   const ca = Math.cos(r.ang), sa = Math.sin(r.ang);
   const P = (u, v, y) => [r.x + u * ca - v * sa, y, r.z + u * sa + v * ca];
-  const L = r.len / 2 + 0.25, W = r.wid / 2 + 0.35, rh = Math.min(r.wid * 0.42, 3.2), ey = top - 0.08, ry = top + rh;
+  const L = r.len / 2 + 0.25, W = r.wid / 2 + 0.35, rh = opt ? opt.rise : Math.min(r.wid * 0.42, 3.2), ey = top - 0.08, ry = top + rh;
+  const o = opt ? Math.max(-W * 0.3, Math.min(W * 0.3, (opt.axis ? -1 : 1) * (opt.off || 0))) : 0;   // the ridge, off the middle
   const pos = [], uv = [], idx = []; let vi = 0;
   const quad = (a, b, c, d, us, vs) => { pos.push(...a, ...b, ...c, ...d); uv.push(0, 0, us, 0, us, vs, 0, vs);
     // wind so the face points up (outside), whatever the building's orientation
     const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
     if (ny >= 0) idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3); else idx.push(vi, vi + 2, vi + 1, vi, vi + 3, vi + 2); vi += 4; };
-  const slope = Math.hypot(W, rh);
-  quad(P(-L, -W, ey), P(L, -W, ey), P(L, 0, ry), P(-L, 0, ry), L / 1.3, slope / 1.3);
-  quad(P(L, W, ey), P(-L, W, ey), P(-L, 0, ry), P(L, 0, ry), L / 1.3, slope / 1.3);
+  quad(P(-L, -W, ey), P(L, -W, ey), P(L, o, ry), P(-L, o, ry), L / 1.3, Math.hypot(W + o, rh) / 1.3);
+  quad(P(L, W, ey), P(-L, W, ey), P(-L, o, ry), P(L, o, ry), L / 1.3, Math.hypot(W - o, rh) / 1.3);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); roofs.push(g);
   // gable ends in the house brick
   const gp = [], gc = [], gn = [], gu = [], gi = [];
-  for (const su of [-1, 1]) { const a = P(su * (L - 0.25), -W + 0.3, ey), b = P(su * (L - 0.25), W - 0.3, ey), c = P(su * (L - 0.25), 0, ry - 0.05); const base = gp.length / 3; gp.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) { gc.push(tint.r, tint.g, tint.b); gn.push(su * ca, 0, su * sa); } gu.push(0, 0, r.wid / 7.6, 0, r.wid / 15.2, rh / 6.6); gi.push(base, base + (su > 0 ? 1 : 2), base + (su > 0 ? 2 : 1)); }
-  const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); ge.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3)); ge.setIndex(gi); lists.terrace.push(ge);
+  for (const su of [-1, 1]) { const a = P(su * (L - 0.25), -W + 0.3, ey), b = P(su * (L - 0.25), W - 0.3, ey), c = P(su * (L - 0.25), o, ry - 0.05); const base = gp.length / 3; gp.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) { gc.push(tint.r, tint.g, tint.b); gn.push(su * ca, 0, su * sa); } gu.push(0, 0, r.wid / 7.6, 0, (r.wid / 2 + o) / 7.6, rh / 6.6); gi.push(base, base + (su > 0 ? 1 : 2), base + (su > 0 ? 2 : 1)); }
+  const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); ge.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3)); ge.setIndex(gi); lists[(opt && opt.ends) || 'terrace'].push(ge);
+  if (opt && !opt.chimneys) return true;
   // chimney stacks along the ridge, one per house (~6 m), with two pots each
   const n = Math.max(1, Math.round(r.len / 6.5));
   for (let i = 0; i < n; i++) {
-    const u = -r.len / 2 + (i + 0.5) * (r.len / n); const [cx, , cz] = P(u, 0.25, 0);
+    const u = -r.len / 2 + (i + 0.5) * (r.len / n); const [cx, , cz] = P(u, o + 0.25, 0);
     const box = new THREE.BoxGeometry(0.9, 1.5, 0.75); box.rotateY(-r.ang); box.translate(cx, ry + 0.45, cz); lists.brick.push(box);
-    for (const dv of [-0.2, 0.2]) { const pot = new THREE.CylinderGeometry(0.11, 0.13, 0.5, 8); const [px, , pz] = P(u, 0.25 + dv, 0); pot.translate(px, ry + 1.4, pz); lists.concrete.push(pot); }
+    for (const dv of [-0.2, 0.2]) { const pot = new THREE.CylinderGeometry(0.11, 0.13, 0.5, 8); const [px, , pz] = P(u, o + 0.25 + dv, 0); pot.translate(px, ry + 1.4, pz); lists.concrete.push(pot); }
   }
   return true;
 }
@@ -558,6 +567,8 @@ export async function loadWorld() {
   try { const fr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'facades.json')); world.facades = fr.ok ? (await fr.json()).facades : []; } catch (_) { world.facades = []; }
   // Nunhead Green surveyed (tools/green_plan.py): its pitch, railings and play area. The OSM boundary fence it replaces
   // runs along the Green's outline, which lies in the carriageway once the roads are drawn at their width.
+  // every building's height and roof as surveyed from the air (tools/lidar_roofs.py): [eave, ridge rise, ridge axis, ridge offset]
+  try { const rr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'roofs.json')); const R = rr.ok ? await rr.json() : null; if (R && R.n === d.buildings.length) d.buildings.forEach((b, i) => { b.roof = R.roofs[i] || null; }); } catch (_) {}
   try { const gr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'green.json')); world.green = gr.ok ? await gr.json() : null; } catch (_) { world.green = null; }
   if (world.green) { const ng = d.areas.find((a) => a.n === 'Nunhead Green'); if (ng) d.fences = d.fences.filter((f) => !f.p.every(([x, z]) => ng.p.some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.5))); }
   E = d.elev; E.base = Math.min(...E.elev); E.x0 = d.elev.x0; E.z0 = d.elev.z0; E.x1 = d.elev.x1; E.z1 = d.elev.z1;
