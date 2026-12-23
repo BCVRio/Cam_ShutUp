@@ -61,7 +61,7 @@ First run compiles shaders, so give it a few minutes. Then open Content → Nunh
    enabled, they are on by default). Restart the editor when asked.
 3. Window → Output Log. At the bottom change the `Cmd` dropdown to **Python** and run:
 
-       py "C:/path/to/Cam_ShutUp/unreal/build_green.py"
+       py "C:/path/to/cams-footie-adventures/unreal/build_green.py"
 
    (forward slashes are fine). Import takes a minute or two; the first time Unreal compiles shaders for every
    material, which is the slow part on a laptop.
