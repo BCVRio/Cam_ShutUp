@@ -13,7 +13,7 @@ import { buildScenery, updateScenery, HOUSE_FADE } from './scenery.js';
 import { buildGreen } from './green.js';
 import { buildInterior, enterShop, leaveShop, updateInterior, interior } from './interior.js';
 import { setEnterHandler } from './shops.js';
-import { MAT } from './core.js';
+import { MAT, cutouts } from './core.js';
 
 const status = (t) => { const e = $('loadStatus'); if (e) e.textContent = t; };
 let started = false, lastWorldId = null;
@@ -25,6 +25,7 @@ function buildSky() {
     // the Higgsfield panorama is the sky; add a few drifting cloud sprites for parallax
     const clouds = new THREE.Group(); const cm = new THREE.SpriteMaterial({ map: TEX.cloud || null, transparent: true, depthWrite: false, opacity: 0.9, fog: false });
     for (let i = 0; i < 22; i++) { const sp = new THREE.Sprite(cm); const s = 90 + Math.random() * 120; sp.scale.set(s, s * 0.55, 1); sp.position.set((Math.random() - 0.5) * 2600, 230 + Math.random() * 90, (Math.random() - 0.5) * 2600); clouds.add(sp); }
+    cutouts.add(clouds);   // sprites would shade as solid squares in the ambient-occlusion pass
     scene.add(clouds); return { dome: null, clouds };
   }
   const geo = new THREE.SphereGeometry(1200, 24, 12);

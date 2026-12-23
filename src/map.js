@@ -437,7 +437,21 @@ function buildTrees(d) {
     for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const x = minx + rnd() * (maxx - minx), z = minz + rnd() * (maxz - minz); if (pointInPoly(x, z, a.p) && surfaceAt(x, z) !== SURF.astro && surfaceAt(x, z) !== SURF.court) { extra.push([x, z]); i++; } }
   }
   const onPitch = (x, z) => (world.noTree || []).some((r) => { const dx = x - r.x, dz = z - r.z; const u = dx * Math.cos(-r.ang) - dz * Math.sin(-r.ang), v = dx * Math.sin(-r.ang) + dz * Math.cos(-r.ang); return Math.abs(u) < r.len / 2 && Math.abs(v) < r.wid / 2; });
-  const all = d.trees.concat(extra).filter(([x, z]) => !inStadium(x, z, 6) && !onPitch(x, z));
+  // the Green's street trees were mapped on the same line as its railings: stand each one a metre inside, on the lawn
+  const G = world.green, runs = G ? (G.railings || []).map((r) => [r.p, true]).concat(((G.playground && G.playground.railings) || []).map((r) => [r.p, false])) : [];
+  const offRail = ([x, z]) => {
+    let best = null;
+    for (const [run, lawn] of runs) for (let i = 0; i + 1 < run.length; i++) {
+      const [ax, az] = run[i], [bx, bz] = run[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L));
+      const qx = ax + t * dx, qz = az + t * dz, dist = Math.hypot(x - qx, z - qz);
+      if (dist < 1 && (!best || dist < best.dist)) best = { dist, qx, qz, nx: -dz / Math.sqrt(L), nz: dx / Math.sqrt(L), lawn };
+    }
+    if (!best) return [x, z];
+    const ref = best.lawn || best.dist < 0.05 ? [G.pitch.x, G.pitch.z] : [x, z];   // which side of the railing to stand on
+    const side = (ref[0] - best.qx) * best.nx + (ref[1] - best.qz) * best.nz < 0 ? -1 : 1;
+    return [best.qx + best.nx * side, best.qz + best.nz * side];
+  };
+  const all = d.trees.concat(extra).map(offRail).filter(([x, z]) => !inStadium(x, z, 6) && !onPitch(x, z));
   const trunkGeo = new THREE.CylinderGeometry(0.22, 0.34, 1, Q() ? 9 : 7); trunkGeo.translate(0, 0.5, 0);
   const canopyGeo = new THREE.IcosahedronGeometry(1, Q() ? 2 : 0);
   if (Q()) { // roughen the canopy silhouette so it reads as foliage, not a ball
