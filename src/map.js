@@ -98,8 +98,15 @@ export function addMerged(list, mat, shadow = true, receive = true) {
   if (!list.length) return null;
   const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = shadow; m.receiveShadow = receive; m.frustumCulled = true; scene.add(m); return m;
 }
+// a polyline with no stretch longer than `max`: what lies on the ground follows it between the map's own points
+export function dense(p, max = 4) {
+  const o = [p[0]];
+  for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i]; const n = Math.ceil(Math.hypot(bx - ax, bz - az) / max) || 1; for (let k = 1; k < n; k++) o.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); o.push(p[i]); }
+  return o;
+}
 // quad strip ribbon along a polyline at terrain height + lift; uv u along length/uvLen, v 0..1
 export function ribbon(p, w, lift, uvLen = 4, yFn = null, flatY = null) {
+  if (flatY === null && p.length > 1) p = dense(p);
   const hw = w / 2; const positions = [], normals = [], uvs = [], index = [];
   let dist = 0;
   for (let i = 0; i < p.length; i++) {
@@ -147,7 +154,7 @@ function boxBetween(ax, ay, az, bx, by, bz, w, h) {
 // ---------------------------------------------------------------------------
 function buildTerrain() {
   const b = world.bounds; const W = b.x1 - b.x0, H = b.z1 - b.z0;
-  const step = Q() ? 4 : 8; const sx = Math.round(W / step), sz = Math.round(H / step);
+  const step = 4; const sx = Math.round(W / step), sz = Math.round(H / step);
   const geo = new THREE.PlaneGeometry(W, H, sx, sz); geo.rotateX(-Math.PI / 2); geo.translate((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
   const cUrban = new THREE.Color(0x8fb06a), cPark = new THREE.Color(0x7fc25a), cRoad = new THREE.Color(0x56585c), cPave = new THREE.Color(0x9b9c9e), cAstro = new THREE.Color(0x3fbf4a), cCourt = new THREE.Color(0x6d7378), cCem = new THREE.Color(0x5f8f55), cWater = new THREE.Color(0x3e7fcf), cSchool = new THREE.Color(0x9a9a92), cRail = new THREE.Color(0x7d7668);
@@ -315,9 +322,10 @@ function buildAreas(d) {
 
 function buildFences(d) {
   const metal = [], walls = [], hedges = [], posts = [];
-  for (const f of d.fences) {
-    if (f.p.length < 2) continue;
-    if (anyIn(f.p, 4)) continue;
+  for (const f0 of d.fences) {
+    if (f0.p.length < 2) continue;
+    if (anyIn(f0.p, 4)) continue;
+    const f = { ...f0, p: dense(f0.p, 12) };
     const h = clamp(f.h || 1.8, 0.6, 3.5);
     for (let i = 0; i < f.p.length - 1; i++) {
       const [ax, az] = f.p[i], [bx, bz] = f.p[i + 1]; const ay = terrainHeight(ax, az), by = terrainHeight(bx, bz);
@@ -571,7 +579,9 @@ export async function loadWorld() {
   try { const rr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'roofs.json')); const R = rr.ok ? await rr.json() : null; if (R && R.n === d.buildings.length) d.buildings.forEach((b, i) => { b.roof = R.roofs[i] || null; }); } catch (_) {}
   try { const gr = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'green.json')); world.green = gr.ok ? await gr.json() : null; } catch (_) { world.green = null; }
   if (world.green) { const ng = d.areas.find((a) => a.n === 'Nunhead Green'); if (ng) d.fences = d.fences.filter((f) => !f.p.every(([x, z]) => ng.p.some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.5))); }
-  E = d.elev; E.base = Math.min(...E.elev); E.x0 = d.elev.x0; E.z0 = d.elev.z0; E.x1 = d.elev.x1; E.z1 = d.elev.z1;
+  // the ground as surveyed from the air (tools/lidar_ground.py), in place of the map's hundred-metre grid
+  try { const gg = await fetch(CFG.mapUrl.replace(/[^/]+$/, 'ground.json')); const G = gg.ok ? await gg.json() : null; if (G && G.elev && G.elev.length === G.rows * G.cols) d.elev = G; } catch (_) {}
+  E = d.elev; E.base = E.elev.reduce((a, b) => Math.min(a, b), Infinity); E.x0 = d.elev.x0; E.z0 = d.elev.z0; E.x1 = d.elev.x1; E.z1 = d.elev.z1;
   // raster
   RW = Math.ceil((world.bounds.x1 - world.bounds.x0) / RASTER); RH = Math.ceil((world.bounds.z1 - world.bounds.z0) / RASTER); raster = new Uint8Array(RW * RH);
   for (const a of d.areas) { const code = a.k === 'grass' ? SURF.park : a.k === 'cemetery' ? SURF.cemetery : a.k === 'water' ? SURF.water : a.k === 'school' ? SURF.school : a.k === 'allotments' ? SURF.park : SURF.urban; if (code !== SURF.urban) rasterPoly(a.p, code); }

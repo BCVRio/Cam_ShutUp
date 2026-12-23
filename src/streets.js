@@ -3,7 +3,7 @@
 // Built from the OSM road graph in selondon.json. Pavements and kerbs are cut where another road's carriageway
 // runs through a junction, so side streets open onto the main road instead of a raised slab.
 import { THREE, MAT, scene, Q, seededRandom, setupMaterial } from './core.js';
-import { world, terrainHeight, surfaceAt, SURF, inStadium, ribbon, disc, addMerged, circles, gridAdd, circleGrid } from './map.js';
+import { world, terrainHeight, surfaceAt, SURF, inStadium, ribbon, dense, disc, addMerged, circles, gridAdd, circleGrid } from './map.js';
 
 export const ROAD_LIFT = 0.06, PAVE_LIFT = 0.14;   // pavements stand 8 cm above the carriageway
 const KERB_W = 0.26;
@@ -51,6 +51,7 @@ function splitRuns(p, keep, step = 1.2) {
 }
 // vertical strip along a polyline between two heights (kerb face); `flip` turns the normal around
 function skirt(p, lo, hi, flip = false) {
+  p = dense(p);
   const positions = [], normals = [], uvs = [], index = []; const T = tangents(p); let dist = 0;
   for (let i = 0; i < p.length; i++) {
     const [x, z] = p[i]; const y = terrainHeight(x, z); let nx = -T[i][1], nz = T[i][0]; if (flip) { nx = -nx; nz = -nz; }

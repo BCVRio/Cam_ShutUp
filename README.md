@@ -235,6 +235,13 @@ chimney stacks built from their real footprints.
   builds walls to the eave and a slate gable or a flat roof behind a parapet
   to match, and sizes the modelled houses to the ridge. Contains public sector
   information licensed under the Open Government Licence v3.0.
+- **Ground** — `tools/lidar_ground.py` reads the same survey's bare-earth terrain
+  model and writes `public/maps/ground.json`, a 10 m grid of the real ground in
+  place of the map's hundred-metre one. The railway's cuttings and embankments
+  are left out and filled from the land beside them, and the surface is smoothed
+  over a few tens of metres, because roads and rails here lie on the ground with
+  no bridges. Roads, pavements, kerbs, rails and fences are cut into 4 m lengths
+  so they follow it.
 - **Cam** — his likeness comes from a short video, turned into concept art and
   a rigged, animated PBR model with Higgsfield (image generation, image-to-3D,
   rigging). Five outfits live in the Locker.
