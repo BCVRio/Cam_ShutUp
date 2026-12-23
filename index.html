@@ -13,8 +13,8 @@
   <link rel="apple-touch-icon" href="./public/art/icon-192.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Bebas+Neue&display=swap" />
   <meta property="og:title" content="Cam's Footie Adventures SE London" />
-  <meta property="og:description" content="Open-world football across Nunhead, Bosco FC Stadium, the Cage at Edmund Waller and Dr Harold Moody Park — built from real map data." />
-  <meta property="og:image" content="public/art/keyart_bosco.jpg" />
+  <meta property="og:description" content="Open-world football across Nunhead, Rocco FC Stadium, the Cage at Edmund Waller and Dr Harold Moody Park — built from real map data." />
+  <meta property="og:image" content="public/art/keyart_rocco.jpg" />
   <style>
     :root {
       --navy: #14275e; --gold: #f2c233; --ink: #0d1330; --panel: rgba(13, 19, 48, 0.78); --line: rgba(255,255,255,0.16);
@@ -29,7 +29,7 @@
     #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
     /* ---------- MENU / OPENING PAGE ---------- */
-    #menu { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto 1fr; background: #0b1130 url("./public/art/keyart_bosco.jpg") center / cover no-repeat; }
+    #menu { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto 1fr; background: #0b1130 url("./public/art/keyart_rocco.jpg") center / cover no-repeat; }
     #menu::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,36,0.92) 0%, rgba(8,12,36,0.75) 42%, rgba(8,12,36,0.15) 100%); pointer-events: none; }
     #menu.pause::before { background: linear-gradient(90deg, rgba(8,12,36,0.95) 0%, rgba(8,12,36,0.85) 42%, rgba(8,12,36,0.5) 100%); }
     #menuTop { position: relative; display: flex; align-items: center; gap: 14px; padding: calc(14px + var(--sat)) calc(22px + var(--sar)) 8px calc(22px + var(--sal)); }
@@ -179,7 +179,7 @@
 
   <!-- ---------- HUD ---------- -->
   <div id="topLeft">
-    <div class="pill"><span id="score">0</span><span class="k">PTS</span><span style="opacity:.4">|</span><span id="shutups">0</span><span class="k">SHUT UPS</span></div>
+    <div class="pill"><span id="score">0</span><span class="k">PTS</span><span style="opacity:.4">|</span><span id="cheers">0</span><span class="k">CHEERS</span></div>
   </div>
   <div id="topRight">
     <canvas id="minimap" width="170" height="170"></canvas>
@@ -189,7 +189,7 @@
       <button id="fsBtn" type="button" title="Fullscreen">&#x26F6;</button>
     </div>
   </div>
-  <div id="matchHud" hidden><div class="score"><b id="mhHome">0</b><span>–</span><b id="mhAway">0</b><span id="mhTime" style="font-size:0.6em;margin-left:8px">3:00</span></div><div class="names" id="mhNames">BOSCO FC v NUNHEAD ROVERS</div></div>
+  <div id="matchHud" hidden><div class="score"><b id="mhHome">0</b><span>–</span><b id="mhAway">0</b><span id="mhTime" style="font-size:0.6em;margin-left:8px">3:00</span></div><div class="names" id="mhNames">ROCCO FC v NUNHEAD ROVERS</div></div>
   <div id="locBanner"><div id="locName">NUNHEAD</div><div id="locSub">South-east London</div></div>
   <div id="feed"></div>
   <div id="toast"></div>
@@ -217,7 +217,7 @@
 
   <!-- ---------- MENU / OPENING PAGE ---------- -->
   <div id="menu">
-    <div id="menuTop"><img src="./public/art/crest_bosco.png" alt="" /><h1>Cam's Footie Adventures<small>SE London · Team Bosco</small></h1></div>
+    <div id="menuTop"><img src="./public/art/crest_rocco.png" alt="" /><h1>Cam's Footie Adventures<small>SE London · Team Rocco</small></h1></div>
     <div id="menuBody">
       <nav id="menuNav">
         <button id="playBtn" type="button" class="primary" disabled>Play</button>
@@ -231,7 +231,7 @@
         <div id="loadStatus">Loading…</div>
       </nav>
       <section id="tab_home" class="tab">
-        <p>Four real corners of south-east London, rebuilt street by street from map data: <b>Nunhead</b>, the <b>Bosco FC Stadium</b>, <b>the Cage</b> at Edmund Waller School and <b>Dr Harold Moody Park</b>. Run between them, find the balls, score, and dress Cam up in the Locker. He still has one thing to say when he turns up.</p>
+        <p>Four real corners of south-east London, rebuilt street by street from map data: <b>Nunhead</b>, the <b>Rocco FC Stadium</b>, <b>the Cage</b> at Edmund Waller School and <b>Dr Harold Moody Park</b>. Run between them, find the balls, score, and dress Cam up in the Locker.</p>
         <p class="keys desktop-only"><kbd>WASD</kbd> move · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · hold <kbd>click</kbd>/<kbd>F</kbd> to charge a kick · <kbd>A</kbd><kbd>D</kbd> while kicking curls it · <kbd>G</kbd> emote · <kbd>B</kbd> ball to feet · <kbd>Esc</kbd> menu</p>
         <p class="keys touch-only">Left stick moves (push far to run) · Xbox buttons: <b>A</b> jump · hold <b>X</b> to charge a kick, release to shoot · <b>B</b> ball to feet · <b>Y</b> emote · drag the screen to look · Best in landscape; add to Home Screen for full screen.</p>
         <p class="keys">Xbox controller: plug in or pair, press any button. Left stick move · right stick look · <b>A</b> jump · hold <b>X</b> to kick · <b>B</b> ball · <b>Y</b> emote · RB/RT run · Menu pauses · View opens the map. Standard Xbox layout (A confirms).</p>

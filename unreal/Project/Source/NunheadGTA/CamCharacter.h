@@ -18,7 +18,7 @@ public:
 	UPROPERTY(VisibleAnywhere) UCameraComponent* Camera;
 	// assets by path (DefaultGame.ini, filled by the Python import), all optional
 	UPROPERTY(Config) FString CamMeshPath; UPROPERTY(Config) FString IdleAnimPath; UPROPERTY(Config) FString RunAnimPath; UPROPERTY(Config) FString JumpAnimPath; UPROPERTY(Config) FString MoveBlendPath;
-	UPROPERTY(Config) FString ShutUpSoundPath; UPROPERTY(Config) FString HeaderSoundPath;
+	UPROPERTY(Config) FString CheerSoundPath; UPROPERTY(Config) FString HeaderSoundPath;
 	UPROPERTY(EditAnywhere, Category="Cam") float WalkSpeed = 420.f;
 	UPROPERTY(EditAnywhere, Category="Cam") float SprintSpeed = 820.f;
 	UPROPERTY(EditAnywhere, Category="Cam") float KickReach = 150.f;
@@ -48,7 +48,7 @@ protected:
 	UPROPERTY() UInputAction* MoveAction = nullptr; UPROPERTY() UInputAction* LookAction = nullptr; UPROPERTY() UInputAction* JumpAction = nullptr; UPROPERTY() UInputAction* SprintAction = nullptr; UPROPERTY() UInputAction* KickAction = nullptr; UPROPERTY() UInputAction* CallAction = nullptr;
 	UPROPERTY() UAnimSequence* IdleAnim = nullptr; UPROPERTY() UAnimSequence* RunAnim = nullptr; UPROPERTY() UAnimSequence* JumpAnim = nullptr; UPROPERTY() UAnimSequence* CurrentClip = nullptr;
 	UPROPERTY() UBlendSpace* MoveBlend = nullptr;
-	UPROPERTY() USoundBase* ShutUpSound = nullptr; UPROPERTY() USoundBase* HeaderSound = nullptr;
+	UPROPERTY() USoundBase* CheerSound = nullptr; UPROPERTY() USoundBase* HeaderSound = nullptr;
 	FVector2D MoveInput = FVector2D::ZeroVector;
 	bool bCharging = false; float ChargeHeld = 0.f; float DribbleCooldown = 0.f; float JumpClipHold = 0.f; bool bHeaderDone = false; float BaseArm = 420.f;
 };

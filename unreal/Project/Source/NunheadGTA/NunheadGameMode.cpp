@@ -60,14 +60,14 @@ void ANunheadGameMode::StartMatch()
 {
 	ScoreHome = ScoreAway = 0; TimeLeft = MatchLength; bMatchOn = true; bFullTime = false; CelebrateT = 0; OutT = 0;
 	Play2D(Whistle);
-	Feed(TEXT("KICK OFF!  Bosco FC v Nunhead Rovers"), 3.f);
+	Feed(TEXT("KICK OFF!  Rocco FC v Nunhead Rovers"), 3.f);
 }
 
 void ANunheadGameMode::EndMatch()
 {
 	bMatchOn = false; bFullTime = true;
 	Play2D(Whistle); Play2D(Whistle, 0.8f);
-	const FString Result = ScoreHome > ScoreAway ? TEXT("FULL TIME: Bosco win!") : ScoreHome < ScoreAway ? TEXT("FULL TIME: Rovers win") : TEXT("FULL TIME: a draw");
+	const FString Result = ScoreHome > ScoreAway ? TEXT("FULL TIME: Rocco win!") : ScoreHome < ScoreAway ? TEXT("FULL TIME: Rovers win") : TEXT("FULL TIME: a draw");
 	if (ScoreHome > ScoreAway) { Play2D(CrowdGoal); Play2D(Woohoo); } else if (ScoreHome < ScoreAway) { Play2D(CrowdGroan); Play2D(OhNo); }
 	Feed(Result, 8.f);
 }
@@ -90,7 +90,7 @@ void ANunheadGameMode::BallInGoal(AGoal* Goal, AFootball* InBall)
 	bLastGoalHome = bHomeScores; CelebrateT = 3.5f; ReplayLock = 1.f;
 	Play2D(Whistle, 0.7f);
 	if (bHomeScores) { Play2D(CrowdGoal); Play2D(FMath::RandBool() ? Yay : Woohoo); } else { Play2D(CrowdGroan); Play2D(OhNo); }
-	Feed(bHomeScores ? TEXT("GOAL!!!  Bosco FC") : TEXT("Goal for the Rovers"), 3.5f);
+	Feed(bHomeScores ? TEXT("GOAL!!!  Rocco FC") : TEXT("Goal for the Rovers"), 3.5f);
 	for (TActorIterator<ACamCharacter> It(GetWorld()); It; ++It) It->OnGoal(bHomeScores);
 }
 

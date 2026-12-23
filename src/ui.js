@@ -25,7 +25,7 @@ export function initUI() {
     card.addEventListener('click', () => { unlockAudio(); synth('power'); ui.onWorld && ui.onWorld(w); });
     grid.appendChild(card);
   }
-  { const card = document.createElement('button'); card.type = 'button'; card.className = 'wcard pen'; card.innerHTML = `<img src="./public/art/keyart_bosco.jpg" alt=""><span class="wname">Penalty Shootout</span><span class="wsub">Five from the spot at the Bosco stadium</span>`; card.addEventListener('click', () => { unlockAudio(); synth('power'); ui.onPenalties && ui.onPenalties(); }); grid.appendChild(card); }
+  { const card = document.createElement('button'); card.type = 'button'; card.className = 'wcard pen'; card.innerHTML = `<img src="./public/art/keyart_rocco.jpg" alt=""><span class="wname">Penalty Shootout</span><span class="wsub">Five from the spot at the Rocco stadium</span>`; card.addEventListener('click', () => { unlockAudio(); synth('power'); ui.onPenalties && ui.onPenalties(); }); grid.appendChild(card); }
   // settings
   const q = $('qualitySel'); q.value = quality.level; q.addEventListener('change', () => { quality.level = q.value; try { localStorage.setItem('cam_quality', q.value); } catch (_) {} showToast('RELOADING…', 1200); setTimeout(() => location.reload(), 500); });
   const td = $('todSel'); if (td) { td.value = tod.mode; td.addEventListener('change', () => { tod.mode = td.value; try { localStorage.setItem('cam_tod', td.value); } catch (_) {} showToast('RELOADING…', 1200); setTimeout(() => location.reload(), 500); }); }

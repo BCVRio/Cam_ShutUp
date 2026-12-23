@@ -14,7 +14,7 @@ real bounced light, soft contact shadows and proper reflections on the puddles.
   goals, match flow and HUD, team-mates and Rovers with a chase / support / keeper brain) and the
   Lumen + Nanite project settings.
 - `build_green.py` — builds the level in the editor: imports the street export and the player model, lights it,
-  places the goals, ball, Bosco team-mates and Rovers, sets the game mode, saves.
+  places the goals, ball, Rocco team-mates and Rovers, sets the game mode, saves.
 - `nunhead_green.glb` — Nunhead Green exported from the browser game (626 objects, PBR textures).
 - `make_grass.py` / `grass_card.glb` — a grass clump (three crossed cards with a drawn blade texture) that the
   `GrassField` actor scatters over the Green by line trace, with a masked two-sided material and a wind sway.
@@ -81,8 +81,8 @@ First run compiles shaders, so give it a few minutes. Then open Content → Nunh
 | `B` / B | call the ball to your feet |
 | run into the ball | dribble |
 
-The match (Bosco FC v Nunhead Rovers, 3 minutes) starts on the first real kick; the referee's whistle marks
-kick-off, goals, restarts and full time. The crowd loop runs under everything, roars at a Bosco goal, groans at a
+The match (Rocco FC v Nunhead Rovers, 3 minutes) starts on the first real kick; the referee's whistle marks
+kick-off, goals, restarts and full time. The crowd loop runs under everything, roars at a Rocco goal, groans at a
 Rovers goal or a Cam shot that misses by a little; a ball behind the line or over the sides is a goal kick / throw in
 and play resets. Keepers hold their line and dive at a shot they cannot reach on their feet. The camera backs off as
 the ball gets further away. Idle and run blend by speed through a 1D blend space `build_green.py` makes for each

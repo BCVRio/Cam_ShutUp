@@ -4,7 +4,7 @@ import { loadProp, propClone, propInfo } from './props.js';
 
 export const OUTFITS = [
   { id: 'original', name: 'Original Cam', desc: 'The tracksuit from the video', url: './public/models/cam.glb', thumb: './public/art/cam_apose_a.png' },
-  { id: 'bosco', name: 'Bosco FC Home', desc: 'Sky blue, number 9', url: './public/models/cam_bosco.glb', thumb: './public/art/outfit_bosco.png' },
+  { id: 'rocco', name: 'Rocco FC Home', desc: 'Sky blue, number 9', url: './public/models/cam_rocco.glb', thumb: './public/art/outfit_rocco.png' },
   { id: 'street', name: 'Street Drip', desc: 'Black hoodie, neon green', url: './public/models/cam_street.glb', thumb: './public/art/outfit_street.png' },
   { id: 'knight', name: 'Cyber Knight', desc: 'Silver armour, blue lights', url: './public/models/cam_knight.glb', thumb: './public/art/outfit_knight.png' },
   { id: 'astro', name: 'Moon Cam', desc: 'Orange and white space suit', url: './public/models/cam_astro.glb', thumb: './public/art/outfit_astro.png' },
@@ -13,7 +13,7 @@ export const OUTFITS = [
 // prop: name in props.js PROPS · size: metres along dim · lift: metres above the head bone (hats) · back: offset behind the spine · yaw: model facing fix
 export const HATS = [
   { id: 'none', name: 'No hat', desc: 'Just the hair' },
-  { id: 'cap', name: 'Bosco cap', desc: 'Red snapback, worn backwards', prop: 'acc_cap', thumb: './public/art/acc/cap.jpg', size: 0.27, dim: 'x', lift: 0.02, yaw: Math.PI },
+  { id: 'cap', name: 'Rocco cap', desc: 'Red snapback, worn backwards', prop: 'acc_cap', thumb: './public/art/acc/cap.jpg', size: 0.27, dim: 'x', lift: 0.02, yaw: Math.PI },
   { id: 'crown', name: 'Gold crown', desc: 'King of Nunhead', prop: 'acc_crown', thumb: './public/art/acc/crown.jpg', size: 0.25, dim: 'x', lift: 0.14, yaw: 0 },
   { id: 'headphones', name: 'Headphones', desc: 'Navy and gold, bass heavy', prop: 'acc_headphones', thumb: './public/art/acc/headphones.jpg', size: 0.3, dim: 'x', lift: -0.02, yaw: 0 },
   { id: 'beanie', name: 'Beanie', desc: 'Navy, sky stripe, gold bobble', prop: 'acc_beanie', thumb: './public/art/acc/beanie.jpg', size: 0.27, dim: 'x', lift: 0.06, yaw: 0 },
@@ -21,7 +21,7 @@ export const HATS = [
 ];
 export const BACKS = [
   { id: 'none', name: 'Nothing', desc: 'Travel light' },
-  { id: 'bag', name: 'Bosco kit bag', desc: 'Drawstring, ball in the pocket', prop: 'acc_bag', thumb: './public/art/acc/bag.jpg', size: 0.42, dim: 'y', back: 0.17, drop: 0.3, yaw: Math.PI },
+  { id: 'bag', name: 'Rocco kit bag', desc: 'Drawstring, ball in the pocket', prop: 'acc_bag', thumb: './public/art/acc/bag.jpg', size: 0.42, dim: 'y', back: 0.17, drop: 0.3, yaw: Math.PI },
   { id: 'wings', name: 'Angel wings', desc: 'Feathers and gold shimmer', prop: 'acc_wings', thumb: './public/art/acc/wings.jpg', size: 1.15, dim: 'x', back: 0.14, drop: 0.05, yaw: Math.PI, flap: true },
   { id: 'balloons', name: 'Balloons', desc: 'Sky blue, gold and navy', prop: 'acc_balloons', thumb: './public/art/acc/balloons.jpg', size: 1.0, dim: 'y', back: 0.12, drop: -0.25, yaw: 0, bob: true },
   { id: 'shield', name: 'Knight shield', desc: 'Navy, gold lion', prop: 'acc_shield', thumb: './public/art/acc/shield.jpg', size: 0.55, dim: 'y', back: 0.16, drop: 0.1, yaw: Math.PI },

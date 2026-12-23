@@ -1,6 +1,6 @@
 {
   "generator": "tools/export_world.js",
-  "generated": "2026-12-23T10:59:27.482Z",
+  "generated": "2026-12-23T12:02:05.873Z",
   "source": "./public/maps/selondon.json",
   "mapOrigin": {
     "lat": 51.469,
@@ -29,13 +29,13 @@
   },
   "areas": [
     {"id":"nunhead","name":"Nunhead","sub":"Nunhead Green & the station","centre":{"x":-294,"z":412},"groundY":19.07,"radius":170,"bounds":{"x0":-464,"x1":-124,"z0":242,"z1":582},"file":"nunhead.glb","exported":{"nodes":1243,"triangles":2806289,"uniqueMeshes":106,"min":[-475.5,13.46,238.62],"max":[-112.2,38.18,588.8],"bytes":42029248}},
-    {"id":"stadium","name":"Bosco FC Stadium","sub":"Home of Team Bosco","centre":{"x":-108,"z":-193},"groundY":8.12,"radius":110,"bounds":{"x0":-218,"x1":2,"z0":-303,"z1":-83},"file":"stadium.glb","exported":{"nodes":305,"triangles":121588,"uniqueMeshes":259,"min":[-220.76,4.12,-304],"max":[4,38.02,-79.98],"bytes":28257596}},
-    {"id":"cage","name":"The Cage","sub":"Edmund Waller School, Telegraph Hill","centre":{"x":298,"z":-252},"groundY":9.05,"radius":120,"bounds":{"x0":178,"x1":418,"z0":-372,"z1":-132},"file":"cage.glb","exported":{"nodes":362,"triangles":770136,"uniqueMeshes":121,"min":[172.1,3.29,-381.5],"max":[420,23.99,-120.3],"bytes":28362332}},
-    {"id":"park","name":"Dr Harold Moody Park","sub":"Consort Road, Nunhead","centre":{"x":-455,"z":158},"groundY":14.72,"radius":120,"bounds":{"x0":-575,"x1":-335,"z0":38,"z1":278},"file":"park.glb","exported":{"nodes":530,"triangles":649513,"uniqueMeshes":81,"min":[-591.8,9.84,32.91],"max":[-329.1,30.77,283.1],"bytes":32883280}},
-    {"id":"streets","name":"Streets","sub":"everything outside the four areas","centre":{"x":0,"z":0},"groundY":11.56,"radius":null,"bounds":{"x0":-940,"x1":940,"z0":-780,"z1":780},"file":"streets.glb","exported":{"nodes":26480,"triangles":61648385,"uniqueMeshes":808,"min":[-1338.31,-0.66,-1158.93],"max":[1136.79,76.73,1292.57],"bytes":101787704}}
+    {"id":"stadium","name":"Rocco FC Stadium","sub":"Home of Team Rocco","centre":{"x":-108,"z":-193},"groundY":8.12,"radius":110,"bounds":{"x0":-218,"x1":2,"z0":-303,"z1":-83},"file":"stadium.glb","exported":{"nodes":305,"triangles":121588,"uniqueMeshes":259,"min":[-220.76,4.12,-304],"max":[4,38.02,-79.98],"bytes":28236196}},
+    {"id":"cage","name":"The Cage","sub":"Edmund Waller School, Telegraph Hill","centre":{"x":298,"z":-252},"groundY":9.05,"radius":120,"bounds":{"x0":178,"x1":418,"z0":-372,"z1":-132},"file":"cage.glb","exported":{"nodes":362,"triangles":770136,"uniqueMeshes":121,"min":[172.1,3.29,-381.5],"max":[420,23.99,-120.3],"bytes":28362356}},
+    {"id":"park","name":"Dr Harold Moody Park","sub":"Consort Road, Nunhead","centre":{"x":-455,"z":158},"groundY":14.72,"radius":120,"bounds":{"x0":-575,"x1":-335,"z0":38,"z1":278},"file":"park.glb","exported":{"nodes":530,"triangles":649513,"uniqueMeshes":81,"min":[-591.8,9.84,32.91],"max":[-329.1,30.77,283.1],"bytes":32883312}},
+    {"id":"streets","name":"Streets","sub":"everything outside the four areas","centre":{"x":0,"z":0},"groundY":11.56,"radius":null,"bounds":{"x0":-940,"x1":940,"z0":-780,"z1":780},"file":"streets.glb","exported":{"nodes":26480,"triangles":61648385,"uniqueMeshes":808,"min":[-1338.31,-0.66,-1158.93],"max":[1136.79,76.73,1292.57],"bytes":101790956}}
   ],
   "arenas": [
-    {"id":"stadium","name":"Bosco FC Stadium","mode":"match","pitch":{"x":-108.25,"z":-193.36,"angle":2.85,"length":84,"width":54,"y":8.22},"goals":[{"side":-1,"width":7.32,"height":2.44,"depth":2.2,"mouth":[-68.02,8.22,-205.41],"inward":[-0.96,0.29],"posts":[[-66.97,-201.9],[-69.07,-208.91]]},{"side":1,"width":7.32,"height":2.44,"depth":2.2,"mouth":[-148.49,8.22,-181.32],"inward":[0.96,-0.29],"posts":[[-147.44,-177.82],[-149.54,-184.83]]}]},
+    {"id":"stadium","name":"Rocco FC Stadium","mode":"match","pitch":{"x":-108.25,"z":-193.36,"angle":2.85,"length":84,"width":54,"y":8.22},"goals":[{"side":-1,"width":7.32,"height":2.44,"depth":2.2,"mouth":[-68.02,8.22,-205.41],"inward":[-0.96,0.29],"posts":[[-66.97,-201.9],[-69.07,-208.91]]},{"side":1,"width":7.32,"height":2.44,"depth":2.2,"mouth":[-148.49,8.22,-181.32],"inward":[0.96,-0.29],"posts":[[-147.44,-177.82],[-149.54,-184.83]]}]},
     {"id":"cage","name":"The Cage","mode":"cage","pitch":{"x":297.6,"z":-251.95,"angle":2.89,"length":31.69,"width":15.79,"y":9.15},"goals":[{"side":-1,"width":3.6,"height":1.8,"depth":1,"mouth":[312.96,9.15,-255.85],"inward":[-0.97,0.25],"posts":[[313.4,-254.11],[312.51,-257.6]]},{"side":1,"width":3.6,"height":1.8,"depth":1,"mouth":[282.24,9.15,-248.05],"inward":[0.97,-0.25],"posts":[[282.69,-246.3],[281.8,-249.79]]}]},
     {"id":"park","name":"Dr Harold Moody Park","mode":"free","pitch":{"x":-459.63,"z":160.04,"angle":-0.28,"length":36,"width":22,"y":14.82},"goals":[{"side":-1,"width":4.4,"height":1.9,"depth":1.2,"mouth":[-476.93,14.82,165.01],"inward":[0.96,-0.28],"posts":[[-477.54,162.89],[-476.33,167.12]]},{"side":1,"width":4.4,"height":1.9,"depth":1.2,"mouth":[-442.33,14.82,155.07],"inward":[-0.96,0.28],"posts":[[-442.94,152.96],[-441.72,157.19]]}]},
     {"id":"nunhead","name":"Nunhead Green","mode":"targets","pitch":{"x":-289,"z":404.1,"angle":-0.8,"length":26,"width":12,"y":19.17},"goals":[{"side":-1,"width":3.6,"height":1.8,"depth":1,"mouth":[-298.06,19.17,413.43],"inward":[0.7,-0.72],"posts":[[-299.35,412.17],[-296.77,414.68]]},{"side":1,"width":3.6,"height":1.8,"depth":1,"mouth":[-279.94,19.17,394.77],"inward":[-0.7,0.72],"posts":[[-281.23,393.52],[-278.65,396.03]]}]}
@@ -5569,15 +5569,15 @@
     [522.85,3.13,-711.19]
   ],
   "shops": [
-    {"id":"shop0","name":"Londis","kind":"convenience","keeperName":"Mo","door":[191.7,22.22,285.94],"entryMat":[192.96,22.26,286.25],"keeper":[191.82,22.22,287.1],"facingYaw":1.33},
-    {"id":"shop1","name":"Julian supermarket","kind":"convenience","keeperName":"Dev","door":[-198.09,12.65,-73.47],"entryMat":[-197.83,12.7,-72.2],"keeper":[-199.09,12.65,-72.86],"facingYaw":0.2},
-    {"id":"shop2","name":"Family Convenience Store UK","kind":"convenience","keeperName":"Ayesha","door":[-905.56,10.05,32.36],"entryMat":[-906.78,10.06,32.83],"keeper":[-906.33,10.05,31.48],"facingYaw":-1.2},
+    {"id":"shop0","name":"One Stop","kind":"convenience","keeperName":"Mo","door":[549.52,3.54,-667.84],"entryMat":[548.34,3.54,-667.3],"keeper":[548.7,3.68,-668.67],"facingYaw":-1.14},
+    {"id":"shop1","name":"Kender Express Food & Wine","kind":"convenience","keeperName":"Dev","door":[251.5,4.4,-525.9],"entryMat":[252.8,4.41,-525.9],"keeper":[251.9,4.54,-524.8],"facingYaw":1.57},
+    {"id":"shop2","name":"Julian supermarket","kind":"convenience","keeperName":"Ayesha","door":[-198.09,12.65,-73.47],"entryMat":[-197.83,12.7,-72.2],"keeper":[-199.09,12.65,-72.86],"facingYaw":0.2},
     {"id":"shop3","name":"New Cross News","kind":"convenience","keeperName":"Tony","door":[506.99,2.39,-758.24],"entryMat":[507.87,2.41,-757.29],"keeper":[506.45,2.39,-757.2],"facingYaw":0.75},
-    {"id":"shop4","name":"Yours Food and Wine","kind":"convenience","keeperName":"Grace","door":[-741.07,4.14,-523.12],"entryMat":[-740.95,4.15,-521.82],"keeper":[-742.13,4.14,-522.61],"facingYaw":0.09},
-    {"id":"shop5","name":"Kender Express Food & Wine","kind":"convenience","keeperName":"Kwame","door":[251.5,4.4,-525.9],"entryMat":[252.8,4.41,-525.9],"keeper":[251.9,4.54,-524.8],"facingYaw":1.57},
-    {"id":"shop6","name":"One Stop","kind":"convenience","keeperName":"Sam","door":[549.52,3.54,-667.84],"entryMat":[548.34,3.54,-667.3],"keeper":[548.7,3.68,-668.67],"facingYaw":-1.14},
-    {"id":"shop7","name":"Sainsbury's Local","kind":"convenience","keeperName":"Lena","door":[-454.28,3.82,-565.45],"entryMat":[-455.58,3.82,-565.58],"keeper":[-454.57,3.82,-566.59],"facingYaw":-1.67},
+    {"id":"shop4","name":"Family Convenience Store UK","kind":"convenience","keeperName":"Grace","door":[-905.56,10.05,32.36],"entryMat":[-906.78,10.06,32.83],"keeper":[-906.33,10.05,31.48],"facingYaw":-1.2},
+    {"id":"shop5","name":"Yours Food and Wine","kind":"convenience","keeperName":"Kwame","door":[-741.07,4.14,-523.12],"entryMat":[-740.95,4.15,-521.82],"keeper":[-742.13,4.14,-522.61],"facingYaw":0.09},
+    {"id":"shop6","name":"Sainsbury's Local","kind":"convenience","keeperName":"Sam","door":[-454.28,3.82,-565.45],"entryMat":[-455.58,3.82,-565.58],"keeper":[-454.57,3.82,-566.59],"facingYaw":-1.67},
+    {"id":"shop7","name":"Londis","kind":"convenience","keeperName":"Lena","door":[191.7,22.22,285.94],"entryMat":[192.96,22.26,286.25],"keeper":[191.82,22.22,287.1],"facingYaw":1.33},
     {"id":"shop8","name":"SG Convenience Store","kind":"convenience","keeperName":"Raj","door":[-490.24,18.9,561.52],"entryMat":[-491.26,18.88,560.72],"keeper":[-489.87,18.9,560.41],"facingYaw":-2.24},
-    {"id":"shop9","name":"Food & Wine","kind":"convenience","keeperName":"Bea","door":[-843.12,11.98,333.58],"entryMat":[-844.09,11.98,332.72],"keeper":[-842.69,11.98,332.49],"facingYaw":-2.3}
+    {"id":"shop9","name":"Tesco Express","kind":"convenience","keeperName":"Bea","door":[-178.3,3.99,-495.51],"entryMat":[-178.38,4,-494.21],"keeper":[-179.43,3.99,-495.17],"facingYaw":-0.06}
   ]
 }

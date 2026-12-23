@@ -16,7 +16,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Goal") ETeam DefendingTeam = ETeam::Home;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Goal") float Width = 500.f;    // 5 m five-a-side
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Goal") float Height = 200.f;
-	// cm from the pitch's centre line to a touchline; when the Bosco goal carries one the match uses it (0 = the game mode's own)
+	// cm from the pitch's centre line to a touchline; when the Rocco goal carries one the match uses it (0 = the game mode's own)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Goal") float PitchHalfWidth = 0.f;
 	UPROPERTY(VisibleAnywhere) class UBoxComponent* Trigger;
 	UPROPERTY(VisibleAnywhere) class UStaticMeshComponent* LeftPost;

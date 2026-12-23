@@ -59,10 +59,10 @@ export function buildShops() {
 // ---------------------------------------------------------------------------
 // The counter screen
 // ---------------------------------------------------------------------------
-const GREETS = ['Alright Cam, what can I get you?', 'Hello mate! Haven\'t seen you since the match.', 'Welcome to {shop}. Busy day?', 'Ah, Bosco\'s number nine! What\'ll it be?', 'Hiya. Mind the step, it\'s been like that for years.'];
+const GREETS = ['Alright Cam, what can I get you?', 'Hello mate! Haven\'t seen you since the match.', 'Welcome to {shop}. Busy day?', 'Ah, Rocco\'s number nine! What\'ll it be?', 'Hiya. Mind the step, it\'s been like that for years.'];
 const CHAT = [
   { text: 'Hi, how are you?', do: () => { addScore(10); return ['Not bad, not bad. Knees are going though.', 'Living the dream, mate.', 'Better now the sun\'s out. Say hello to your dad.'][Math.floor(Math.random() * 3)]; } },
-  { text: 'How do I get to the Bosco stadium?', do: () => { addScore(10); return 'Follow the big floodlights by the college. It\'s on the map in your pause menu too.'; } },
+  { text: 'How do I get to the Rocco stadium?', do: () => { addScore(10); return 'Follow the big floodlights by the college. It\'s on the map in your pause menu too.'; } },
   { text: 'Where\'s the Cage?', do: () => { addScore(10); return 'Edmund Waller school, up on Telegraph Hill. The green mesh fence by the playground.'; } },
   { text: 'Did you see my goal?', do: () => { addScore(10); return player.goals > 0 ? `${player.goals} goal${player.goals > 1 ? 's' : ''}? Everyone\'s talking about it.` : 'What goal? Get down the park and score one, then come back.'; } },
   { text: 'Have you seen the cat?', do: () => { addScore(10); return 'The grey one? Sits on my crisps. Belongs to nobody, that cat.'; } },

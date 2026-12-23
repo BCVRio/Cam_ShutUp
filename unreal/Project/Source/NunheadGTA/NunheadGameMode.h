@@ -21,7 +21,7 @@ public:
 	// -ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotSeconds=20
 	UPROPERTY(Config) float AutoScreenshotSeconds = 0.f;
 	UPROPERTY(Config) float AutoScreenshotPitch = 0.f;     // degrees the camera tilts up for that shot (to see the trees)
-	// the pitch frame comes from the two goals at BeginPlay: centre, the axis from the Bosco goal to the Rovers goal, half the distance
+	// the pitch frame comes from the two goals at BeginPlay: centre, the axis from the Rocco goal to the Rovers goal, half the distance
 	UPROPERTY(BlueprintReadOnly, Category="Match") FVector PitchCentre = FVector::ZeroVector;
 	UPROPERTY(BlueprintReadOnly, Category="Match") FVector PitchAxis = FVector::ForwardVector;
 	UPROPERTY(BlueprintReadOnly, Category="Match") float PitchHalfLength = 2000.f;

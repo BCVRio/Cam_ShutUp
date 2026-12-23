@@ -590,7 +590,7 @@ export async function loadWorld() {
   for (const p of d.pitches) { if (p.k === 'playground') continue; rasterPoly(p.p, (p.surface === 'artificial_turf' || p.sport === 'soccer' || p.sport === 'football') ? SURF.astro : SURF.court); }
   return d;
 }
-// The Bosco FC stadium footprint: a full-size pitch on the real school pitch, with a two-tier bowl around it.
+// The Rocco FC stadium footprint: a full-size pitch on the real school pitch, with a two-tier bowl around it.
 // Everything the bowl sits on (houses, trees, fences, lamps) is left out of the world build.
 export const STADIUM = { len: 84, wid: 54, bowl: 40 };
 export function stadiumRect() {

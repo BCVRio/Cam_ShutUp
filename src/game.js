@@ -1,6 +1,6 @@
 // Cam's Footie Adventures: SE London — main loop.
 import { applyTimeOfDay, tod } from './core.js';
-import { THREE, CFG, IS_TOUCH, $, player, renderer, scene, camera, applyQuality, applyViewport, initAudio, unlockAudio, buildMaterials, say, shutUp, synth, showToast, feed, addScore, bus, urlParams, toggleMusic, TEX, Q, render, initLighting, loadEnvironment, initPost, setupObject, loadTexture } from './core.js';
+import { THREE, CFG, IS_TOUCH, $, player, renderer, scene, camera, applyQuality, applyViewport, initAudio, unlockAudio, buildMaterials, say, cheer, synth, showToast, feed, addScore, bus, urlParams, toggleMusic, TEX, Q, render, initLighting, loadEnvironment, initPost, setupObject, loadTexture } from './core.js';
 import { loadWorld, buildWorld, nearestWorld, groundAt, world, buildGrass, updateGrass } from './map.js';
 import { buildArenas, updateFootball, kickBallToMe, activeArena, arenas, arenaSpawn } from './football.js';
 import { bindInput, readInput, updatePlayer, updateCamera, loadOutfit, teleport, toggleEmote, input, cam, keys, pollPad, pad } from './player.js';
@@ -57,7 +57,7 @@ function frame() {
     // location banner
     const nw = nearestWorld(player.pos.x, player.pos.z);
     const id = interior.active ? lastWorldId : nw.dist < nw.world.radius ? nw.world.id : null;   // a shop interior is off the map: not a change of area
-    if (id !== lastWorldId) { const leaving = lastWorldId !== null; lastWorldId = id; if (id) { setLocation(nw.world.name, nw.world.sub); feed('Entering ' + nw.world.name); player.world = id; } if (leaving && Math.random() < 0.4) shutUp(true); }
+    if (id !== lastWorldId) { const leaving = lastWorldId !== null; lastWorldId = id; if (id) { setLocation(nw.world.name, nw.world.sub); feed('Entering ' + nw.world.name); player.world = id; } if (leaving && Math.random() < 0.4) cheer(true); }
   } else { if (player.mixer) player.mixer.update(dt); if (talk.open) { updateShops(0, t); updateLife(dt * 0.5, t); } }
   updateAccessories(t);
   if (sky.dome) sky.dome.position.copy(camera.position);
@@ -75,7 +75,7 @@ function dropAt(w) {
   if (IS_TOUCH) goFullscreen();
   lastWorldId = null;
   showToast(w.name.toUpperCase(), 1500);
-  shutUp(true);
+  cheer(true);
 }
 
 async function main() {

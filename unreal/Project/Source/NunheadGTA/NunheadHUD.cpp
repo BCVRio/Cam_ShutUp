@@ -21,7 +21,7 @@ void ANunheadHUD::DrawHUD()
 		const float PW = 420 * S, PH = 78 * S, PX = (W - PW) / 2, PY = 16 * S;
 		DrawRect(Navy, PX, PY, PW, PH);
 		DrawRect(Sky, PX, PY, 14 * S, PH); DrawRect(Red, PX + PW - 14 * S, PY, 14 * S, PH);
-		Centred(FString::Printf(TEXT("BOSCO  %d - %d  ROVERS"), GM->ScoreHome, GM->ScoreAway), Gold, PY + 8 * S, Big, 1.5f * S);
+		Centred(FString::Printf(TEXT("ROCCO  %d - %d  ROVERS"), GM->ScoreHome, GM->ScoreAway), Gold, PY + 8 * S, Big, 1.5f * S);
 		const int32 M = FMath::FloorToInt(GM->TimeLeft / 60.f), Sec = FMath::FloorToInt(GM->TimeLeft) % 60;
 		const FString Clock = GM->bMatchOn ? FString::Printf(TEXT("%d:%02d"), M, Sec) : GM->bFullTime ? TEXT("FULL TIME") : TEXT("Touch the ball to kick off");
 		Centred(Clock, GM->bMatchOn && GM->TimeLeft < 30.f ? Red : White, PY + 46 * S, Small, 1.1f * S);

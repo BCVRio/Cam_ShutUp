@@ -1,5 +1,5 @@
 // Player: model/outfit loading, controller, over-the-shoulder camera, input (keyboard, mouse, touch).
-import { THREE, CFG, IS_TOUCH, $, player, camera, sun, clamp, say, shutUp, synth, urlParams, canvas, showToast } from './core.js';
+import { THREE, CFG, IS_TOUCH, $, player, camera, sun, clamp, say, cheer, synth, urlParams, canvas, showToast } from './core.js';
 import { nearestShop } from './shops.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 import { groundAt, collideCircle, terrainHeight } from './map.js';

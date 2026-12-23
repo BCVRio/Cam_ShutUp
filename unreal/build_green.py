@@ -533,7 +533,7 @@ def green_pitch(surface):
     return p
 
 def gameplay(placed):
-    # the match is on the Green's pitch: Rovers defend its +u end, Bosco the other; everything sits on the traced ground
+    # the match is on the Green's pitch: Rovers defend its +u end, Rocco the other; everything sits on the traced ground
     cls = lambda n: unreal.load_class(None, '/Script/NunheadGTA.' + n)
     Goal, Ball, Bot, Team, Role = cls('Goal'), cls('Football'), cls('BotPlayer'), unreal.Team, unreal.BotRole   # Python drops the E prefix of UENUMs
     P = green_pitch(grass_surface(placed)); L, Wd, yaw = P['half_len'], P['half_wid'], P['yaw']
@@ -546,7 +546,7 @@ def gameplay(placed):
     kx, ky = L / 2000.0, min(1.0, Wd / 900.0)   # the line-ups were set out on a 40 m pitch
     log('pitch centre (%.0f, %.0f) yaw %.1f, half length %.0f, half width %.0f%s: ground Z = %.0f, goal lines: %.0f / %.0f' % (P['cx'], P['cy'], yaw, L, Wd, '' if P['surveyed'] else ' (not surveyed)', z0, at(L, 0)[2], at(-L, 0)[2]))
     g1 = spawn(Goal, at(L, 0), (0, yaw + 180, 0), 'Goal_RoversDefend'); g1.set_editor_property('defending_team', Team.AWAY)
-    g2 = spawn(Goal, at(-L, 0), (0, yaw, 0), 'Goal_BoscoDefend'); g2.set_editor_property('defending_team', Team.HOME)
+    g2 = spawn(Goal, at(-L, 0), (0, yaw, 0), 'Goal_RoccoDefend'); g2.set_editor_property('defending_team', Team.HOME)
     if P['surveyed']:
         for g in (g1, g2): g.set_editor_property('pitch_half_width', Wd + 60)
     spawn(Ball, at(0, 0, 40), label='Ball')
@@ -554,7 +554,7 @@ def gameplay(placed):
     def bot(x, y, team, role, label):
         b = spawn(Bot, at(x, y, 100), (0, yaw + (180 if team == Team.AWAY else 0), 0), label)
         b.set_editor_property('team', team); b.set_editor_property('bot_role', role); b.set_folder_path('Nunhead/Players')
-    bot(-L + 120, 0, Team.HOME, Role.KEEPER, 'Bosco_Keeper'); bot(-600 * kx, 500 * ky, Team.HOME, Role.OUTFIELD, 'Bosco_Mate1'); bot(-600 * kx, -500 * ky, Team.HOME, Role.OUTFIELD, 'Bosco_Mate2'); bot(-250 * kx, 0, Team.HOME, Role.OUTFIELD, 'Bosco_Mate3')
+    bot(-L + 120, 0, Team.HOME, Role.KEEPER, 'Rocco_Keeper'); bot(-600 * kx, 500 * ky, Team.HOME, Role.OUTFIELD, 'Rocco_Mate1'); bot(-600 * kx, -500 * ky, Team.HOME, Role.OUTFIELD, 'Rocco_Mate2'); bot(-250 * kx, 0, Team.HOME, Role.OUTFIELD, 'Rocco_Mate3')
     bot(L - 120, 0, Team.AWAY, Role.KEEPER, 'Rovers_Keeper'); bot(400 * kx, 400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_1'); bot(400 * kx, -400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_2'); bot(900 * kx, 700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_3'); bot(900 * kx, -700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_4')
     try:
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -562,7 +562,7 @@ def gameplay(placed):
     except Exception as e: log('game mode: %s' % e)
 
 def audio():
-    for n in ['shutup_1', 'shutup_2', 'shutup_3', 'yay', 'ooh', 'ohyeah', 'ohno', 'woohoo', 'ref_whistle', 'crowd_stadium_loop', 'crowd_stadium_goal', 'crowd_stadium_groan', 'crowd_kids_cheer', 'car_pass', 'cat_meow', 'pigeons']:
+    for n in ['yay', 'ooh', 'ohyeah', 'ohno', 'woohoo', 'ref_whistle', 'crowd_stadium_loop', 'crowd_stadium_goal', 'crowd_stadium_groan', 'crowd_kids_cheer', 'car_pass', 'cat_meow', 'pigeons']:
         import_file(os.path.join(AUDIO, n + '.wav'), '/Game/Nunhead/Audio')
     loop = unreal.load_asset('/Game/Nunhead/Audio/crowd_stadium_loop')
     if loop:

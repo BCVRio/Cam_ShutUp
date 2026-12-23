@@ -20,7 +20,6 @@ export const CFG = {
   modelHeight: 1.4,
   modelB64Suffix: '.b64.txt',
   lines: {
-    shutup: ['./public/audio/shutup_1.mp3', './public/audio/shutup_2.mp3', './public/audio/shutup_3.mp3', './public/audio/shutup_4.mp3'],
     yay: ['./public/audio/yay.mp3'], ooh: ['./public/audio/ooh.mp3'], ohyeah: ['./public/audio/ohyeah.mp3'], ohno: ['./public/audio/ohno.mp3'], woohoo: ['./public/audio/woohoo.mp3'],
   },
   musicUrl: './public/audio/music_overworld.mp3',
@@ -33,13 +32,13 @@ export const CFG = {
     victorian: './public/textures/facade_victorian.jpg', edwardian: './public/textures/facade_edwardian.jpg', shopfront: './public/textures/facade_shop.jpg',
     shopInterior: './public/art/shop_interior.jpg',
     sky: './public/textures/sky.jpg', skyEvening: './public/textures/sky_evening.jpg', foliage: './public/textures/foliage.jpg', crowd: './public/textures/crowd.jpg', ball: './public/textures/ball.jpg', cloud: './public/textures/cloud.png', glow: './public/textures/glow.png',
-    pavement: './public/textures/pavement.jpg', astro: './public/textures/astro.jpg', seats: './public/textures/seats.jpg', crest: './public/art/crest_bosco.png',
+    pavement: './public/textures/pavement.jpg', astro: './public/textures/astro.jpg', seats: './public/textures/seats.jpg', crest: './public/art/crest_rocco.png',
   },
   gravity: 24, walkSpeed: 5.5, runSpeed: 9.5, jumpSpeed: 8.5, runShoutEvery: 1.6,
   // the four worlds (local metres: x east, z south). Centres from OpenStreetMap.
   worlds: [
     { id: 'nunhead', name: 'Nunhead', sub: 'Nunhead Green & the station', x: -294, z: 412, radius: 170, card: './public/art/pc_nunhead.jpg' },
-    { id: 'stadium', name: 'Bosco FC Stadium', sub: 'Home of Team Bosco', x: -108, z: -193, radius: 110, card: './public/art/keyart_bosco.jpg' },
+    { id: 'stadium', name: 'Rocco FC Stadium', sub: 'Home of Team Rocco', x: -108, z: -193, radius: 110, card: './public/art/keyart_rocco.jpg' },
     { id: 'cage', name: 'The Cage', sub: 'Edmund Waller School, Telegraph Hill', x: 298, z: -252, radius: 120, card: './public/art/pc_cage.jpg' },
     { id: 'park', name: 'Dr Harold Moody Park', sub: 'Consort Road, Nunhead', x: -455, z: 158, radius: 120, card: './public/art/pc_park.jpg' },
   ],
@@ -144,11 +143,12 @@ export function say(kind, force = false) {
   const now = performance.now() / 1000;
   if (!force && now - audio.lastShout < 0.3) return;
   audio.lastShout = now;
-  if (kind === 'shutup') { audio.count++; const e = $('shutups'); if (e) e.textContent = audio.count; }
-  const list = CFG.lines[kind] || CFG.lines.shutup; const i = (audio.lineIdx[kind] || 0) % list.length; audio.lineIdx[kind] = i + 1;
+  const list = CFG.lines[kind] || CFG.lines.woohoo; const i = (audio.lineIdx[kind] || 0) % list.length; audio.lineIdx[kind] = i + 1;
   const src = playBuffer(list[i], audio.voiceGain, 0.94 + Math.random() * 0.14, true); if (src) audio.currentVoice = src;
 }
-export const shutUp = (force = false) => say('shutup', force);
+// Cam's shout when he turns up, moves on or really hits one: his cheers in turn, counted on the HUD
+const CHEERS = ['woohoo', 'ohyeah', 'yay'];
+export const cheer = (force = false) => { const now = performance.now() / 1000; if (!force && now - audio.lastShout < 0.3) return; audio.count++; const e = $('cheers'); if (e) e.textContent = audio.count; say(CHEERS[audio.count % CHEERS.length], true); };
 
 // ---------------------------------------------------------------------------
 // Renderer / scene

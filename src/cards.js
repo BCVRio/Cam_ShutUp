@@ -1,4 +1,4 @@
-// Collectible cards: the Bosco FC Year 6 squad plus a few Nunhead legends. Album saved on the device.
+// Collectible cards: the Rocco FC Year 6 squad plus a few Nunhead legends. Album saved on the device.
 // Rename the squad here (name, position, number) — the art is drawn from these fields.
 import { THREE, $, addScore, showToast, feed, say, synth, emit } from './core.js';
 
@@ -21,7 +21,7 @@ export const LEGENDS = [
   { id: 'l4', name: 'The Keeper', pos: 'GK', num: 1, rating: 81, rarity: 'rare', team: 'NUNHEAD ROVERS' },
   { id: 'l5', name: 'Rovers Captain', pos: 'CM', num: 10, rating: 84, rarity: 'epic', team: 'NUNHEAD ROVERS' },
 ];
-export const ALL_CARDS = [...SQUAD.map((c) => ({ team: 'BOSCO FC · YEAR 6', ...c })), ...LEGENDS];
+export const ALL_CARDS = [...SQUAD.map((c) => ({ team: 'ROCCO FC · YEAR 6', ...c })), ...LEGENDS];
 const RARITY = { common: { w: 60, col: '#8d9199', pts: 100 }, rare: { w: 26, col: '#2b7fe0', pts: 200 }, epic: { w: 10, col: '#9b4fd8', pts: 400 }, legendary: { w: 4, col: '#f2c233', pts: 800 } };
 
 export const album = { have: {}, packs: 0 };
@@ -88,7 +88,7 @@ export function drawCard(ctx, c, x, y, w, h, owned = true) {
   ctx.fillStyle = '#0c1838'; ctx.font = `bold ${Math.round(w * 0.14)}px Oswald, Impact, sans-serif`; ctx.textAlign = 'center'; ctx.fillText(owned ? String(c.rating) : '?', w * 0.2, h * 0.19); ctx.font = `bold ${Math.round(w * 0.07)}px Oswald, Impact, sans-serif`; ctx.fillText(c.pos, w * 0.2, h * 0.24);
   // name + team
   ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(w * 0.12)}px Oswald, Impact, sans-serif`; ctx.fillText(owned ? c.name.toUpperCase() : '? ? ?', w / 2, h * 0.73);
-  ctx.fillStyle = col; ctx.font = `bold ${Math.round(w * 0.06)}px Oswald, Impact, sans-serif`; ctx.fillText(c.team || 'BOSCO FC', w / 2, h * 0.8);
+  ctx.fillStyle = col; ctx.font = `bold ${Math.round(w * 0.06)}px Oswald, Impact, sans-serif`; ctx.fillText(c.team || 'ROCCO FC', w / 2, h * 0.8);
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = `${Math.round(w * 0.055)}px Oswald, Impact, sans-serif`; ctx.fillText(c.rarity.toUpperCase() + (owned && album.have[c.id] > 1 ? `  ×${album.have[c.id]}` : ''), w / 2, h * 0.9);
   ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, w * 0.02); ctx.beginPath(); ctx.roundRect(1, 1, w - 2, h - 2, r); ctx.stroke();
   ctx.restore();

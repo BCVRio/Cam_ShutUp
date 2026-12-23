@@ -1,11 +1,11 @@
 # Cam's Footie Adventures: SE London
 
 An open-world football game starring Cam, set in a real slice of south-east
-London rebuilt street by street from OpenStreetMap data. He says **"shut up"** in his
+London rebuilt street by street from OpenStreetMap data. He cheers in his
 own voice when he spawns, now and then when he leaves an area, and on the odd
 full-power shot.
 
-![Opening page](public/art/keyart_bosco.jpg)
+![Opening page](public/art/keyart_rocco.jpg)
 
 ## Play it
 
@@ -43,11 +43,11 @@ Telegraph Hill). Walk, or pick a world from the menu to drop straight in.
 - **Nunhead** — Nunhead Green, the station, Evelina Road, the terraces. A small
   pitch is marked out along the Green's main lawn: knock down the three target
   boards standing in the far goal.
-- **Bosco FC Stadium** — a full-size pitch on the site of the real pitch at St
+- **Rocco FC Stadium** — a full-size pitch on the site of the real pitch at St
   Thomas the Apostle College, wrapped in a two-tier all-seater bowl in the
   Emirates / Camp Nou mould: executive boxes between the tiers, a cantilever
   roof ring with floodlights, big screens behind both goals, a crowd on every
-  row. A 3-minute five-a-side, Bosco FC v Nunhead Rovers: Cam, three
+  row. A 3-minute five-a-side, Rocco FC v Nunhead Rovers: Cam, three
   team-mates and a keeper against four Rovers and theirs.
 - **The Cage** — the fenced court at Edmund Waller School on Telegraph Hill.
   A 90-second three-a-side cage match.
@@ -126,7 +126,7 @@ Keys: `1`–`9` pick an option, `Tab` or `Q` switches tab, `X` or `Escape`
 leaves, `Enter` picks the first option. On a controller the d-pad moves the
 focus ring, A picks, B leaves and the bumpers switch tabs.
 
-Cards go in the Cards tab of the menu: the Bosco FC Year 6 squad (ten
+Cards go in the Cards tab of the menu: the Rocco FC Year 6 squad (ten
 players, rename them in `src/cards.js`) plus five Nunhead legends. New cards
 score points by rarity, duplicates score a little, the full album scores
 1000.
@@ -135,7 +135,7 @@ score points by rarity, duplicates score a little, the full album scores
 
 Every stadium and cage match has a referee who keeps up with play and blows
 for kick-off, goals and full time. The opposition, your team-mate and the
-keepers are rigged players in Bosco sky blue, Rovers red and keeper green.
+keepers are rigged players in Rocco sky blue, Rovers red and keeper green.
 The crowd murmurs in the stadium and roars when you score, groans when you
 miss, and the size of the cheer matches the ground: tens of thousands at the
 stadium, a handful of kids at the Cage, a polite clap in the park. Pick
@@ -245,10 +245,10 @@ chimney stacks built from their real footprints.
 - **Cam** — his likeness comes from a short video, turned into concept art and
   a rigged, animated PBR model with Higgsfield (image generation, image-to-3D,
   rigging). Five outfits live in the Locker.
-- **Voice** — "shut up" is his real recording; the other lines (yay, ooh,
-  oh yeah, oh no, woohoo) were cloned from it.
+- **Voice** — his lines (yay, ooh, oh yeah, oh no, woohoo) are cloned from
+  a recording of his real voice.
 - **Art** — facades, slate, tarmac, pavement, astroturf, stadium seats, the
-  Bosco FC crest, the opening-page key art and the world postcards were
+  Rocco FC crest, the opening-page key art and the world postcards were
   generated with Higgsfield.
 
 ## Files

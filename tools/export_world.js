@@ -287,7 +287,7 @@ async function collectInstances() {
 // Build one scene per area and export it
 // ---------------------------------------------------------------------------
 function buildAreaScene(id, statics, reg) {
-  const root = new THREE.Scene(); root.name = 'camshutup_' + id; let nodes = 0, tris = 0; const meshes = new Set();
+  const root = new THREE.Scene(); root.name = 'camfootie_' + id; let nodes = 0, tris = 0; const meshes = new Set();
   for (const s of statics[id]) {
     const m = new THREE.Mesh(s.geometry, s.material); m.name = s.name; m.matrixAutoUpdate = false; m.matrix.copy(s.matrix); m.userData.area = id;
     root.add(m); nodes++; tris += triCount(s.geometry); meshes.add(s.geometry.uuid);

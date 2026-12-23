@@ -1,5 +1,5 @@
 // Football: four arenas (stadium, cage, park, green), one real ball each, goals, keepers, bots, matches.
-import { THREE, CFG, scene, MAT, TEX, player, say, shutUp, synth, showToast, feed, emit, addScore, $, playSfx, setAmbience } from './core.js';
+import { THREE, CFG, scene, MAT, TEX, player, say, cheer, synth, showToast, feed, emit, addScore, $, playSfx, setAmbience } from './core.js';
 import { makeNpc, npcPlay, npcUpdate } from './npc.js';
 import { teleport } from './player.js';
 import { Ball, BALL_R } from './ball.js';
@@ -162,7 +162,7 @@ function bowl(a, r, y) {
   const cols = ringPoints(r, backO + 1, 14);
   for (const [u, v] of cols) { const [x, z] = rot(u, v, r.ang); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, roofH + 0.6, 10), MAT.fenceGrey); col.position.set(r.x + x, y + (roofH + 0.6) / 2, r.z + z); col.castShadow = true; scene.add(col); addCircle(r.x + x, r.z + z, 0.6, roofH); }
   // club name across the roof fascia on both long sides and floodlight bars along the roof edge
-  const nameTex = nameTexture('BOSCO FC  ·  THE SHUT UP ARENA'); const nameMat = new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.6, emissive: 0x332a10, emissiveMap: nameTex, emissiveIntensity: 0.35 });
+  const nameTex = nameTexture('ROCCO FC  ·  THE ROCCO ARENA'); const nameMat = new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.6, emissive: 0x332a10, emissiveMap: nameTex, emissiveIntensity: 0.35 });
   for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(40, 5), nameMat); const [x, z] = rot(0, s * (r.wid / 2 + backO + 2.05), r.ang); sign.position.set(r.x + x, y + roofH - 0.5, r.z + z); sign.rotation.y = -r.ang + (s > 0 ? 0 : Math.PI); scene.add(sign); }
   const lights = ringPoints(r, tiers[0].o + 9.5, 12);
   for (const [u, v] of lights) { const [x, z] = rot(u, v, r.ang); const head = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 0.5), MAT.botDark); head.position.set(r.x + x, y + roofH - 3.4, r.z + z); head.rotation.y = -Math.atan2(v, u) + Math.PI / 2 - r.ang; scene.add(head); const glow = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 0.1), MAT.lampGlow); glow.position.copy(head.position); glow.rotation.copy(head.rotation); scene.add(glow); const halo = new THREE.Sprite(MAT.glowSprite); halo.scale.set(6, 4, 1); halo.position.copy(head.position); scene.add(halo); }
@@ -175,7 +175,7 @@ function bowl(a, r, y) {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(23.5, 12.5, 0.8), MAT.botDark); frame.position.copy(scr.position); frame.rotation.copy(scr.rotation); frame.position.y += 0; frame.translateZ(-0.5); scene.add(frame);
     a.screens.push({ c, tex });
   }
-  drawScreens(a, 'WELCOME TO THE SHUT UP ARENA');
+  drawScreens(a, 'WELCOME TO THE ROCCO ARENA');
   // concrete apron under the whole bowl
   const apron = ringPoints(r, backO + 12, 4); const shape = new THREE.Shape(apron.map(([u, v]) => { const [x, z] = rot(u, v, r.ang); return new THREE.Vector2(r.x + x, -(r.z + z)); }));
   const ag = new THREE.ShapeGeometry(shape); ag.rotateX(-Math.PI / 2); const uv = ag.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
@@ -192,11 +192,11 @@ export function drawScreens(a, line) {
       g.fillStyle = '#ffffff'; g.font = 'bold 64px Oswald, Impact, sans-serif'; g.fillText(a.teamHome, 260, 120); g.fillText(a.teamAway, 764, 120);
       g.fillStyle = '#f2c233'; g.font = 'bold 230px Oswald, Impact, sans-serif'; g.fillText(`${m.home}  -  ${m.away}`, 512, 290);
       g.fillStyle = '#ffffff'; g.font = 'bold 72px Oswald, Impact, sans-serif'; g.fillText(m.time > 0 ? `${Math.floor(m.time / 60)}:${String(Math.ceil(m.time % 60) % 60).padStart(2, '0')}` : 'FULL TIME', 512, 440);
-    } else { g.fillStyle = '#f2c233'; g.font = 'bold 96px Oswald, Impact, sans-serif'; g.fillText(line || 'BOSCO FC', 512, 256); }
+    } else { g.fillStyle = '#f2c233'; g.font = 'bold 96px Oswald, Impact, sans-serif'; g.fillText(line || 'ROCCO FC', 512, 256); }
     tex.needsUpdate = true;
   }
 }
-function boards(r, y, text = 'BOSCO FC') {
+function boards(r, y, text = 'ROCCO FC') {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = '#14275e'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#f2c233'; g.font = 'bold 84px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const tw = g.measureText(text).width; if (tw > 440) g.font = `bold ${Math.floor(84 * 440 / tw)}px Oswald, Impact, sans-serif`;
@@ -278,19 +278,19 @@ function fitInArea(x, z, len, wid) {
 function pointIn(x, z, p) { let inside = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const xi = p[i][0], zi = p[i][1], xj = p[j][0], zj = p[j][1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside; } return inside; }
 export function buildArenas() {
   const W = Object.fromEntries(CFG.worlds.map((w) => [w.id, w]));
-  // --- Bosco FC Stadium (the real pitch by St Thomas the Apostle College) ---
+  // --- Rocco FC Stadium (the real pitch by St Thomas the Apostle College) ---
   {
     const r = stadiumRect();
     const y = addFlatZone(r.x, r.z, Math.hypot(r.len / 2 + STADIUM.bowl, r.wid / 2 + STADIUM.bowl) + 4, 36) + 0.1;
-    const a = makeArena({ id: 'stadium', name: 'Bosco FC Stadium', rect: r, y, mode: 'match' });
+    const a = makeArena({ id: 'stadium', name: 'Rocco FC Stadium', rect: r, y, mode: 'match' });
     const turf = new THREE.Mesh(new THREE.PlaneGeometry(r.len + 12, r.wid + 12), MAT.astro); turf.geometry.attributes.uv.array.forEach((v, i, arr) => (arr[i] = v * (i % 2 ? (r.wid + 12) / 4 : (r.len + 12) / 4))); turf.rotation.x = -Math.PI / 2; turf.rotation.z = -r.ang; turf.position.set(r.x, y - 0.02, r.z); turf.receiveShadow = true; scene.add(turf);
     pitchLines(r, y + 0.01, true);
     for (const s of [-1, 1]) a.goals.push(makeGoal(r, y, s, 7.32, 2.44, 2.2));
     bowl(a, r, y);
-    boards(r, y, 'BOSCO FC   ·   TEAM BOSCO   ·   SHUT UP FC');
+    boards(r, y, 'ROCCO FC   ·   TEAM ROCCO   ·   COME ON ROCCO');
     // dugouts + centre crest
     const crest = new THREE.Mesh(new THREE.CircleGeometry(4, 32), MAT.crest); crest.rotation.x = -Math.PI / 2; crest.rotation.z = -r.ang; crest.position.set(r.x, y + 0.015, r.z); scene.add(crest);
-    a.teamHome = 'BOSCO FC'; a.teamAway = 'NUNHEAD ROVERS';
+    a.teamHome = 'ROCCO FC'; a.teamAway = 'NUNHEAD ROVERS';
   }
   // --- The Cage at Edmund Waller ---
   {
@@ -389,7 +389,7 @@ function endMatch(a) {
   const h = hud(); setTimeout(() => { if (!activeArena || !activeArena.match || !activeArena.match.active) h.el.hidden = true; }, 3500);
   synth('whistle'); setTimeout(() => synth('whistle'), 250); setTimeout(() => synth('whistle'), 500);
   const won = a.match.home > a.match.away;
-  showToast(a.match.home === a.match.away ? `FULL TIME  ${a.match.home}-${a.match.away}` : won ? `BOSCO WIN ${a.match.home}-${a.match.away}!` : `LOST ${a.match.home}-${a.match.away}`, 3200);
+  showToast(a.match.home === a.match.away ? `FULL TIME  ${a.match.home}-${a.match.away}` : won ? `ROCCO WIN ${a.match.home}-${a.match.away}!` : `LOST ${a.match.home}-${a.match.away}`, 3200);
   say(won ? 'woohoo' : 'ooh', true);
   if (won) { addScore(1000); emit('win', a.id); }
   for (const b of a.bots) scene.remove(b.mesh); a.bots.length = 0;
@@ -537,7 +537,7 @@ function playerBall(a, dt, t, input) {
       const curl = -input.strafe * (0.4 + charge * 0.6);
       b.kick(_d.set(dirx, 0, dirz), speed, loft, curl, 0.15 + charge * 0.3);
       b.lastKicker = 'cam'; b.lastTouch = t; touchCool = 0.25;
-      if (charge > 0.95 && Math.random() < 0.2) shutUp(true); emit('kick');
+      if (charge > 0.95 && Math.random() < 0.2) cheer(true); emit('kick');
       return;
     }
   }

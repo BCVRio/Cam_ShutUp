@@ -55,7 +55,7 @@ void ACamCharacter::BeginPlay()
 		UE_LOG(LogNunhead, Log, TEXT("Cam: mesh %s, blend space %s"), *SM->GetName(), MoveBlend ? TEXT("on") : TEXT("missing (clips switch)"));
 	}
 	else UE_LOG(LogNunhead, Warning, TEXT("Cam mesh not found at %s (capsule only)"), *CamMeshPath);
-	ShutUpSound = LoadObject<USoundBase>(nullptr, *ShutUpSoundPath);
+	CheerSound = LoadObject<USoundBase>(nullptr, *CheerSoundPath);
 	HeaderSound = LoadObject<USoundBase>(nullptr, *HeaderSoundPath);
 }
 
@@ -173,7 +173,7 @@ void ACamCharacter::KickRelease()
 	const float Loft = Charge < 0.25f ? 0.05f : 0.18f + Charge * 0.45f;
 	Ball->Kick(Dir, Power, Curl, Loft, TEXT("cam"));
 	LastTouch = TEXT("shot");
-	if (Charge > 0.95f && ShutUpSound && FMath::FRand() < 0.2f) UGameplayStatics::PlaySoundAtLocation(this, ShutUpSound, GetActorLocation());
+	if (Charge > 0.95f && CheerSound && FMath::FRand() < 0.2f) UGameplayStatics::PlaySoundAtLocation(this, CheerSound, GetActorLocation());
 }
 
 void ACamCharacter::CallBall()
@@ -197,7 +197,7 @@ void ACamCharacter::TryHeader()
 	if (HeaderSound) UGameplayStatics::PlaySoundAtLocation(this, HeaderSound, GetActorLocation());
 }
 
-void ACamCharacter::OnGoal(bool bHomeScored) { if (bHomeScored) { Goals++; if (ShutUpSound && FMath::FRand() < 0.5f) UGameplayStatics::PlaySoundAtLocation(this, ShutUpSound, GetActorLocation()); } }
+void ACamCharacter::OnGoal(bool bHomeScored) { if (bHomeScored) { Goals++; if (CheerSound && FMath::FRand() < 0.5f) UGameplayStatics::PlaySoundAtLocation(this, CheerSound, GetActorLocation()); } }
 
 void ACamCharacter::UpdateAnimation(float Dt)
 {
