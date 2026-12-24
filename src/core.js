@@ -41,6 +41,8 @@ export const CFG = {
     { id: 'stadium', name: 'Rocco FC Stadium', sub: 'Home of Team Rocco', x: -108, z: -193, radius: 110, card: './public/art/keyart_rocco.jpg' },
     { id: 'cage', name: 'The Cage', sub: 'Edmund Waller School, Telegraph Hill', x: 298, z: -252, radius: 120, card: './public/art/pc_cage.jpg' },
     { id: 'park', name: 'Dr Harold Moody Park', sub: 'Consort Road, Nunhead', x: -455, z: 158, radius: 120, card: './public/art/pc_park.jpg' },
+    // an away ground off the north edge of the map: you travel there from the Worlds page
+    { id: 'north', name: 'North London Stadium', sub: 'Away day: Rocco FC v North London', x: 0, z: -1750, radius: 110, card: './public/art/pc_north.jpg', far: true },
   ],
 };
 
@@ -51,6 +53,20 @@ try { const q = localStorage.getItem('cam_quality'); if (LEVELS.includes(q)) qua
 if (LEVELS.includes(urlParams.get('q'))) quality.level = urlParams.get('q');
 export const Q = () => quality.level !== 'low';
 export const QU = () => quality.level === 'ultra';
+// Match difficulty: how quick and sharp the other team is. spd: outfield pace, kspd/kreach: their keeper, err: shot spread in metres,
+// shot: shot speed, cool: seconds between touches, corner: shots go for the corners, pass: they pass forward instead of hoofing it
+export const DIFFS = {
+  amateur: { name: 'Amateur', spd: 1, kspd: 6, kreach: 0, err: 3, shot: 13, cool: 0.6, corner: false, pass: false },
+  pro: { name: 'Professional', spd: 1.15, kspd: 7.2, kreach: 0.25, err: 2, shot: 15, cool: 0.45, corner: false, pass: true },
+  legendary: { name: 'Legendary', spd: 1.32, kspd: 9, kreach: 0.55, err: 0.9, shot: 18, cool: 0.3, corner: true, pass: true },
+};
+export const diff = { level: 'amateur' };
+try { const v = localStorage.getItem('cam_diff'); if (DIFFS[v]) diff.level = v; } catch (_) {}
+if (DIFFS[urlParams.get('diff')]) diff.level = urlParams.get('diff');
+export const D = () => DIFFS[diff.level];
+// Second player on the same screen: 'off', 'home' (on Cam's team) or 'away' (against him)
+export const mp = { mode: 'off' };
+if (['home', 'away'].includes(urlParams.get('p2'))) mp.mode = urlParams.get('p2');
 
 export function showToast(text, ms = 1600) {
   const t = $('toast'); if (!t) return;

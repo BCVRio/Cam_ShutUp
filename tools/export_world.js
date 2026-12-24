@@ -24,7 +24,7 @@ import { arenas } from '../src/football.js';
 import { interior } from '../src/interior.js';
 
 const OPT = Object.assign({ areas: null, upload: true, uploadUrl: new URL('/__export/', location.href).href, grid: 150 }, window.__exportOptions || {});
-const AREAS = CFG.worlds.map((w) => ({ id: w.id, name: w.name, sub: w.sub, x: w.x, z: w.z, r: w.radius }));
+const AREAS = CFG.worlds.filter((w) => !w.far).map((w) => ({ id: w.id, name: w.name, sub: w.sub, x: w.x, z: w.z, r: w.radius }));
 const AREA_IDS = [...AREAS.map((a) => a.id), 'streets'];
 // MAT key -> texture family name, so Unreal's build script can match materials to public/textures by name
 const FAMILY = { ground: 'grass', terrace: 'facade_terrace', terraceB: 'facade_victorian', terraceC: 'facade_edwardian', shopfront: 'facade_shop', flats: 'facade_flats', terraceFar: 'facade_victorian', slateFar: 'slate' };

@@ -1,5 +1,5 @@
 // Cam's Footie Adventures: SE London — main loop.
-import { applyTimeOfDay, tod } from './core.js';
+import { applyTimeOfDay, tod, D } from './core.js';
 import { THREE, CFG, IS_TOUCH, $, player, renderer, scene, camera, applyQuality, applyViewport, initAudio, unlockAudio, buildMaterials, say, cheer, synth, showToast, feed, addScore, bus, urlParams, toggleMusic, TEX, Q, render, initLighting, loadEnvironment, initPost, setupObject, loadTexture } from './core.js';
 import { loadWorld, buildWorld, nearestWorld, groundAt, world, buildGrass, updateGrass } from './map.js';
 import { buildArenas, updateFootball, kickBallToMe, activeArena, arenas, arenaSpawn } from './football.js';
@@ -8,7 +8,7 @@ import { locker, outfitDef, updateAccessories } from './locker.js';
 import { initUI, ui, openMenu, closeMenu, setLocation, updateMinimap, goFullscreen } from './ui.js';
 import { buildLife, updateLife, walkers, cars, cats } from './life.js';
 import { buildShops, updateShops, interact, talk, choose, closeTalk, shops, nextTab } from './shops.js';
-import { startPenalties } from './football.js';
+import { startPenalties, toggleMatchCam } from './football.js';
 import { buildScenery, updateScenery, HOUSE_FADE } from './scenery.js';
 import { buildGreen } from './green.js';
 import { buildInterior, enterShop, leaveShop, updateInterior, interior } from './interior.js';
@@ -112,8 +112,9 @@ async function main() {
     if (code === 'KeyE' || code === 'Enter') { if (interact()) return; }
     if (code === 'KeyM') toggleMusic();
     if (code === 'KeyG') toggleEmote();
-    if (code === 'KeyB') kickBallToMe();
-    if (code === 'KeyL') { openMenu('pause'); document.querySelector('[data-tab="locker"]').click(); }
+    if (code === 'KeyB' && !(player.onPitch && D().name !== 'Amateur')) kickBallToMe();   // no calling the ball to your feet in a proper match
+    if (code === 'KeyC' && player.onPitch) toggleMatchCam();
+    if (code === 'KeyL' && !player.onPitch) { openMenu('pause'); document.querySelector('[data-tab="locker"]').click(); }
     if (code === 'KeyT') { openMenu('pause'); document.querySelector('[data-tab="worlds"]').click(); }
     if (code === 'KeyN') { openMenu('pause'); document.querySelector('[data-tab="map"]').click(); }
   } });

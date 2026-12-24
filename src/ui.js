@@ -1,5 +1,5 @@
 // Menu (opening page), HUD, minimap, panels (locker, settings, worlds).
-import { THREE, CFG, $, player, audio, setMusic, toggleMusic, unlockAudio, quality, applyQuality, synth, showToast, tod } from './core.js';
+import { THREE, CFG, $, player, audio, setMusic, toggleMusic, unlockAudio, quality, applyQuality, synth, showToast, tod, diff, DIFFS, mp } from './core.js';
 import { world } from './map.js';
 import { renderLocker } from './locker.js';
 import { renderAlbum } from './cards.js';
@@ -29,6 +29,8 @@ export function initUI() {
   // settings
   const q = $('qualitySel'); q.value = quality.level; q.addEventListener('change', () => { quality.level = q.value; try { localStorage.setItem('cam_quality', q.value); } catch (_) {} showToast('RELOADING…', 1200); setTimeout(() => location.reload(), 500); });
   const td = $('todSel'); if (td) { td.value = tod.mode; td.addEventListener('change', () => { tod.mode = td.value; try { localStorage.setItem('cam_tod', td.value); } catch (_) {} showToast('RELOADING…', 1200); setTimeout(() => location.reload(), 500); }); }
+  const ds = $('diffSel'); if (ds) { ds.value = diff.level; ds.addEventListener('change', () => { diff.level = ds.value; try { localStorage.setItem('cam_diff', ds.value); } catch (_) {} showToast(DIFFS[ds.value].name.toUpperCase(), 1200); }); }
+  const ps = $('p2Sel'); if (ps) { ps.value = mp.mode; ps.addEventListener('change', () => { mp.mode = ps.value; showToast(ps.value === 'off' ? 'ONE PLAYER' : 'PLAYER 2 JOINS AT KICK-OFF', 1500); }); }
   const m = $('musicChk'); m.checked = audio.musicOn; m.addEventListener('change', () => { unlockAudio(); setMusic(m.checked); });
   setMusic(audio.musicOn);
   showTab('home');

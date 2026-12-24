@@ -1,7 +1,7 @@
 // Football: four arenas (stadium, cage, park, green), one real ball each, goals, keepers, bots, matches.
-import { THREE, CFG, scene, MAT, TEX, player, say, cheer, synth, showToast, feed, emit, addScore, $, playSfx, setAmbience } from './core.js';
+import { THREE, CFG, scene, MAT, TEX, player, say, cheer, synth, showToast, feed, emit, addScore, $, playSfx, setAmbience, D, mp } from './core.js';
 import { makeNpc, npcPlay, npcUpdate } from './npc.js';
-import { teleport } from './player.js';
+import { teleport, cam, input2 } from './player.js';
 import { Ball, BALL_R } from './ball.js';
 import { world, terrainHeight, groundAt, addFlatZone, findPitch, pitchRect, addSegment, addCircle, collideCircle, stadiumRect, STADIUM } from './map.js';
 
@@ -113,22 +113,26 @@ function ringStrip(r, y, inner, outer, mat, uvAlong = 1, uvAcross = 1, vOff = 0,
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
 }
-function boxesTexture() {
+// stadium colours: the Rocco arena in navy and gold, the North London ground in red and white
+const TH_ROCCO = { wall: 0x14275e, bg: '#14275e', dark: '#0d1a3f', fg: '#f2c233', seat: 0, name: 'ROCCO FC  ·  THE ROCCO ARENA', welcome: 'WELCOME TO THE ROCCO ARENA', screen: '#060b1c' };
+const TH_NORTH = { wall: 0x8f1218, bg: '#a3131a', dark: '#6d0c11', fg: '#ffffff', seat: 0xc4161c, name: 'NORTH LONDON STADIUM', welcome: 'NORTH LONDON v ROCCO FC', screen: '#1a0506' };
+function boxesTexture(th) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#14275e'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#f2c233'; g.fillRect(0, 0, 1024, 10); g.fillRect(0, 246, 1024, 10);
-  for (let i = 0; i < 8; i++) { const x = 14 + i * 128; const grd = g.createLinearGradient(0, 30, 0, 220); grd.addColorStop(0, '#9fc5ea'); grd.addColorStop(1, '#3d6ea8'); g.fillStyle = grd; g.fillRect(x, 34, 100, 180); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 8, 42, 30, 160); g.fillStyle = '#0d1a3f'; g.fillRect(x + 48, 34, 4, 180); }
+  g.fillStyle = th.bg; g.fillRect(0, 0, 1024, 256); g.fillStyle = th.fg; g.fillRect(0, 0, 1024, 10); g.fillRect(0, 246, 1024, 10);
+  for (let i = 0; i < 8; i++) { const x = 14 + i * 128; const grd = g.createLinearGradient(0, 30, 0, 220); grd.addColorStop(0, '#9fc5ea'); grd.addColorStop(1, '#3d6ea8'); g.fillStyle = grd; g.fillRect(x, 34, 100, 180); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 8, 42, 30, 160); g.fillStyle = th.dark; g.fillRect(x + 48, 34, 4, 180); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
-function nameTexture(text) {
+function nameTexture(text, th) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#0d1a3f'; g.fillRect(0, 0, 2048, 256); g.fillStyle = '#f2c233'; g.font = 'bold 190px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 1024, 136);
+  g.fillStyle = th.dark; g.fillRect(0, 0, 2048, 256); g.fillStyle = th.fg; g.font = 'bold 190px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 1024, 136);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-function bowl(a, r, y) {
-  const seatMat = MAT.seats, riserMat = MAT.concrete, crowdMat = MAT.crowd;
-  const boxesMat = new THREE.MeshStandardMaterial({ map: boxesTexture(), roughness: 0.35, metalness: 0.2 });
+function bowl(a, r, y, th = TH_ROCCO) {
+  a.theme = th;
+  const seatMat = th.seat ? new THREE.MeshStandardMaterial({ color: th.seat, roughness: 0.8 }) : MAT.seats, riserMat = MAT.concrete, crowdMat = MAT.crowd;
+  const boxesMat = new THREE.MeshStandardMaterial({ map: boxesTexture(th), roughness: 0.35, metalness: 0.2 });
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide });
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x14275e, roughness: 0.7 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.7 });
   const tiers = [{ o: 6, h: 1.4, rows: 12, rise: 0.46, depth: 0.85 }, { o: 6 + 12 * 0.85 + 3.5, h: 1.4 + 12 * 0.46 + 4.6, rows: 13, rise: 0.56, depth: 0.85 }];
   // front hoarding wall (and the ball/player collision ring)
   const front = ringPoints(r, tiers[0].o); const frontPts = front.map(([u, v]) => [u, v, 0]);
@@ -162,7 +166,7 @@ function bowl(a, r, y) {
   const cols = ringPoints(r, backO + 1, 14);
   for (const [u, v] of cols) { const [x, z] = rot(u, v, r.ang); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, roofH + 0.6, 10), MAT.fenceGrey); col.position.set(r.x + x, y + (roofH + 0.6) / 2, r.z + z); col.castShadow = true; scene.add(col); addCircle(r.x + x, r.z + z, 0.6, roofH); }
   // club name across the roof fascia on both long sides and floodlight bars along the roof edge
-  const nameTex = nameTexture('ROCCO FC  ·  THE ROCCO ARENA'); const nameMat = new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.6, emissive: 0x332a10, emissiveMap: nameTex, emissiveIntensity: 0.35 });
+  const nameTex = nameTexture(th.name, th); const nameMat = new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.6, emissive: 0x332a10, emissiveMap: nameTex, emissiveIntensity: 0.35 });
   for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(40, 5), nameMat); const [x, z] = rot(0, s * (r.wid / 2 + backO + 2.05), r.ang); sign.position.set(r.x + x, y + roofH - 0.5, r.z + z); sign.rotation.y = -r.ang + (s > 0 ? 0 : Math.PI); scene.add(sign); }
   const lights = ringPoints(r, tiers[0].o + 9.5, 12);
   for (const [u, v] of lights) { const [x, z] = rot(u, v, r.ang); const head = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 0.5), MAT.botDark); head.position.set(r.x + x, y + roofH - 3.4, r.z + z); head.rotation.y = -Math.atan2(v, u) + Math.PI / 2 - r.ang; scene.add(head); const glow = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 0.1), MAT.lampGlow); glow.position.copy(head.position); glow.rotation.copy(head.rotation); scene.add(glow); const halo = new THREE.Sprite(MAT.glowSprite); halo.scale.set(6, 4, 1); halo.position.copy(head.position); scene.add(halo); }
@@ -175,7 +179,7 @@ function bowl(a, r, y) {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(23.5, 12.5, 0.8), MAT.botDark); frame.position.copy(scr.position); frame.rotation.copy(scr.rotation); frame.position.y += 0; frame.translateZ(-0.5); scene.add(frame);
     a.screens.push({ c, tex });
   }
-  drawScreens(a, 'WELCOME TO THE ROCCO ARENA');
+  drawScreens(a, th.welcome);
   // concrete apron under the whole bowl
   const apron = ringPoints(r, backO + 12, 4); const shape = new THREE.Shape(apron.map(([u, v]) => { const [x, z] = rot(u, v, r.ang); return new THREE.Vector2(r.x + x, -(r.z + z)); }));
   const ag = new THREE.ShapeGeometry(shape); ag.rotateX(-Math.PI / 2); const uv = ag.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
@@ -183,26 +187,26 @@ function bowl(a, r, y) {
 }
 export function drawScreens(a, line) {
   if (!a.screens) return;
-  const m = a.match;
+  const m = a.match, th = a.theme || TH_ROCCO;
   for (const { c, tex } of a.screens) {
-    const g = c.getContext('2d'); g.fillStyle = '#060b1c'; g.fillRect(0, 0, 1024, 512);
-    g.fillStyle = '#f2c233'; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 498, 1024, 14);
+    const g = c.getContext('2d'); g.fillStyle = th.screen; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = th.fg; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 498, 1024, 14);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (m && m.active) {
       g.fillStyle = '#ffffff'; g.font = 'bold 64px Oswald, Impact, sans-serif'; g.fillText(a.teamHome, 260, 120); g.fillText(a.teamAway, 764, 120);
-      g.fillStyle = '#f2c233'; g.font = 'bold 230px Oswald, Impact, sans-serif'; g.fillText(`${m.home}  -  ${m.away}`, 512, 290);
+      g.fillStyle = th.fg; g.font = 'bold 230px Oswald, Impact, sans-serif'; g.fillText(`${m.home}  -  ${m.away}`, 512, 290);
       g.fillStyle = '#ffffff'; g.font = 'bold 72px Oswald, Impact, sans-serif'; g.fillText(m.time > 0 ? `${Math.floor(m.time / 60)}:${String(Math.ceil(m.time % 60) % 60).padStart(2, '0')}` : 'FULL TIME', 512, 440);
-    } else { g.fillStyle = '#f2c233'; g.font = 'bold 96px Oswald, Impact, sans-serif'; g.fillText(line || 'ROCCO FC', 512, 256); }
+    } else { g.fillStyle = th.fg; g.font = 'bold 96px Oswald, Impact, sans-serif'; g.fillText(line || 'ROCCO FC', 512, 256); }
     tex.needsUpdate = true;
   }
 }
-function boards(r, y, text = 'ROCCO FC') {
+function boards(r, y, text = 'ROCCO FC', th = TH_ROCCO) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#14275e'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#f2c233'; g.font = 'bold 84px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = th.bg; g.fillRect(0, 0, 1024, 128); g.fillStyle = th.fg; g.font = 'bold 84px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const tw = g.measureText(text).width; if (tw > 440) g.font = `bold ${Math.floor(84 * 440 / tw)}px Oswald, Impact, sans-serif`;
   for (let i = 0; i < 2; i++) g.fillText(text, 256 + i * 512, 68);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
-  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }); const back = new THREE.MeshStandardMaterial({ color: 0x14275e, roughness: 0.8 });
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }); const back = new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.8 });
   const L = r.len + 6, W = r.wid + 6;
   for (const [u0, v0, u1, v1] of [[-L / 2, -W / 2, L / 2, -W / 2], [-L / 2, W / 2, L / 2, W / 2], [-L / 2, -W / 2, -L / 2, W / 2], [L / 2, -W / 2, L / 2, W / 2]]) {
     const [ax, az] = rot(u0, v0, r.ang), [bx, bz] = rot(u1, v1, r.ang); const len = Math.hypot(bx - ax, bz - az);
@@ -290,7 +294,20 @@ export function buildArenas() {
     boards(r, y, 'ROCCO FC   ·   TEAM ROCCO   ·   COME ON ROCCO');
     // dugouts + centre crest
     const crest = new THREE.Mesh(new THREE.CircleGeometry(4, 32), MAT.crest); crest.rotation.x = -Math.PI / 2; crest.rotation.z = -r.ang; crest.position.set(r.x, y + 0.015, r.z); scene.add(crest);
-    a.teamHome = 'ROCCO FC'; a.teamAway = 'NUNHEAD ROVERS';
+    a.teamHome = 'ROCCO FC'; a.teamAway = 'NUNHEAD ROVERS'; a.big = true;
+  }
+  // --- North London Stadium: an away ground on its own patch of grass off the north edge of the map ---
+  if (W.north) {
+    const w = W.north; const r = { x: w.x, z: w.z, ang: 0, len: STADIUM.len, wid: STADIUM.wid };
+    const y = addFlatZone(r.x, r.z, 380, 10) + 0.1;
+    const a = makeArena({ id: 'north', name: 'North London Stadium', rect: r, y, mode: 'match' });
+    const land = new THREE.Mesh(new THREE.CircleGeometry(390, 64), new THREE.MeshStandardMaterial({ color: 0x4f7d3a, roughness: 1 })); land.rotation.x = -Math.PI / 2; land.position.set(r.x, y - 0.16, r.z); land.receiveShadow = true; scene.add(land);
+    const turf = new THREE.Mesh(new THREE.PlaneGeometry(r.len + 12, r.wid + 12), MAT.astro); turf.geometry.attributes.uv.array.forEach((v, i, arr) => (arr[i] = v * (i % 2 ? (r.wid + 12) / 4 : (r.len + 12) / 4))); turf.rotation.x = -Math.PI / 2; turf.position.set(r.x, y - 0.02, r.z); turf.receiveShadow = true; scene.add(turf);
+    pitchLines(r, y + 0.01, true);
+    for (const sd of [-1, 1]) a.goals.push(makeGoal(r, y, sd, 7.32, 2.44, 2.2));
+    bowl(a, r, y, TH_NORTH);
+    boards(r, y, 'NORTH LONDON   ·   THE REDS   ·   NORTH LONDON', TH_NORTH);
+    a.teamHome = 'ROCCO FC'; a.teamAway = 'NORTH LONDON'; a.big = true;
   }
   // --- The Cage at Edmund Waller ---
   {
@@ -380,7 +397,7 @@ export function startMatch(a) {
   const h = hud(); h.el.hidden = false; h.names.textContent = `${a.teamHome}  v  ${a.teamAway}`;
   playSfx(CFG.sfx.whistle, 0.8); say('woohoo', true);
   showToast(a.mode === 'match' ? 'KICK OFF!' : a.mode === 'cage' ? 'CAGE MATCH!' : a.mode === 'targets' ? 'KNOCK DOWN THE TARGETS' : 'KICKABOUT', 1600);
-  feed(`${a.name}: ${a.mode === 'match' ? '3 minutes, first to the Rovers goal' : a.mode === 'cage' ? '90 seconds in the cage' : 'free play'}`);
+  feed(`${a.name}: ${a.mode === 'match' ? `3 minutes against ${a.teamAway}` : a.mode === 'cage' ? '90 seconds in the cage' : 'free play'}`);
   emit('match', a.id);
 }
 function endMatch(a) {
@@ -393,13 +410,13 @@ function endMatch(a) {
   say(won ? 'woohoo' : 'ooh', true);
   if (won) { addScore(1000); emit('win', a.id); }
   for (const b of a.bots) scene.remove(b.mesh); a.bots.length = 0;
-  playSfx(CFG.sfx.whistle, 0.8); if (a.id === 'stadium') playSfx(CFG.sfx.crowdGoal, 0.5);
+  playSfx(CFG.sfx.whistle, 0.8); if (a.big) playSfx(CFG.sfx.crowdGoal, 0.5);
   emit('fulltime', a.id);
 }
 function goalScored(a, forHome) {
   const m = a.match;
-  if (forHome) { m.home++; player.goals++; addScore(500); say('ohyeah', true); showToast('GOAL!!!', 1600); crowdCheer(a); feed(`GOAL! Cam scores for ${a.teamHome}`); emit('goal', a.id); }
-  else { m.away++; say('ohno', true); showToast(`${a.teamAway} SCORE`, 1400); feed(`${a.teamAway} score`); if (a.id === 'stadium') playSfx(CFG.sfx.groan, 0.8); else crowdCheer(a, 0.4); }
+  if (forHome) { m.home++; player.goals++; addScore(500); say('ohyeah', true); showToast('GOAL!!!', 1600); crowdCheer(a); feed(a.ball.lastKicker === 'p2' ? `GOAL! Player 2 scores for ${a.teamHome}` : a.ball.lastKicker === 'cam' ? `GOAL! Cam scores for ${a.teamHome}` : `GOAL for ${a.teamHome}!`); emit('goal', a.id); }
+  else { m.away++; say('ohno', true); showToast(`${a.teamAway} SCORE`, 1400); feed(a.ball.lastKicker === 'p2' ? `Player 2 scores for ${a.teamAway}` : `${a.teamAway} score`); if (a.big) playSfx(CFG.sfx.groan, 0.8); else crowdCheer(a, 0.4); }
   playSfx(CFG.sfx.whistle, 0.5);
   m.celebrate = 2.2;
 }
@@ -408,7 +425,7 @@ function goalScored(a, forHome) {
 // Per-frame
 // ---------------------------------------------------------------------------
 const PR = 0.42;
-let touchCool = 0, lastHeader = 0;
+let lastHeader = 0;
 export function updateFootball(dt, t, input) {
   // active arena = the one whose rect (padded) contains Cam, else nearest ball within 70 m for free kicks
   let near = null, nd = 1e9;
@@ -418,12 +435,17 @@ export function updateFootball(dt, t, input) {
   activeArena = inside || (nd < 70 ? near : null);
   if (inside && (!inside.match || !inside.match.active) && !inside.pen && !(inside.noAuto > 0) && player.grounded) startMatch(inside);
   for (const a of arenas) if (a.noAuto > 0) a.noAuto -= dt;
+  // football-game controls, the TV camera and player 2 belong to a live match at a stadium or in the cage
+  const fcA = activeArena && (activeArena.mode === 'match' || activeArena.mode === 'cage') && activeArena.match && activeArena.match.active && inRect(activeArena, player.pos.x, player.pos.z, 8) ? activeArena : null;
+  player.onPitch = !!fcA; player.who = 'cam'; player.team = 'home'; player.inp = input;
+  cam.bc = fcA && (camTV || mp.mode !== 'off') ? tvCam(fcA) : null;
+  syncP2(fcA, dt);
   if (prev && prev !== activeArena && prev.match && prev.match.active && prev.mode !== 'match') { /* leaving a free arena keeps it running */ }
 
   // crowd beds: the stadium murmurs (louder during a match), the cage has the playground, the parks have birds
   { const a = activeArena; const inside = a && inRect(a, player.pos.x, player.pos.z, 30);
-    if (a && a.id === 'stadium' && inside) setAmbience(CFG.sfx.crowdLoop, a.match && a.match.active ? 0.9 : 0.45);
-    else if (a && a.id === 'stadium') setAmbience(CFG.sfx.crowdLoop, 0.2);
+    if (a && a.big && inside) setAmbience(CFG.sfx.crowdLoop, a.match && a.match.active ? 0.9 : 0.45);
+    else if (a && a.big) setAmbience(CFG.sfx.crowdLoop, 0.2);
     else if (a && a.id === 'cage' && inside) setAmbience(CFG.sfx.playground, 0.5);
     else setAmbience(null, 0); }
   for (const a of arenas) {
@@ -433,7 +455,7 @@ export function updateFootball(dt, t, input) {
     const far = Math.hypot(ball.pos.x - player.pos.x, ball.pos.z - player.pos.z) > 140;
     if (far && ball.sleep > 2) continue;   // asleep far away: skip physics
     // --- player ↔ ball ---
-    if (a === activeArena) playerBall(a, dt, t, input);
+    if (a === activeArena) { actorBall(a, dt, t, player); if (p2 && p2.arena === a) actorBall(a, dt, t, p2); }
     // --- physics ---
     ball.step(dt, groundAt, (b) => worldBounce(a, b));
     // --- goals / nets / targets ---
@@ -472,7 +494,7 @@ function worldBounce(a, b) {
 import { circleSegmentPush as segPush } from './ball.js';
 
 function crowdCheer(a, vol = 1) {
-  if (a.id === 'stadium') playSfx(CFG.sfx.crowdGoal, vol); else if (a.id === 'cage') playSfx(CFG.sfx.kidsCheer, vol * 0.8); else if (a.id === 'park') playSfx(CFG.sfx.parkClap, vol * 0.7); else playSfx(CFG.sfx.kidsCheer, vol * 0.35);
+  if (a.big) playSfx(CFG.sfx.crowdGoal, vol); else if (a.id === 'cage') playSfx(CFG.sfx.kidsCheer, vol * 0.8); else if (a.id === 'park') playSfx(CFG.sfx.parkClap, vol * 0.7); else playSfx(CFG.sfx.kidsCheer, vol * 0.35);
 }
 export function inGoal(a, g, ball) {
   const [ax, az, bx, bz] = g.line; const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -501,7 +523,7 @@ function ballGoal(a, g, ball) {
   if (!inGoal(a, g, ball) && ball.lastKicker === 'cam' && ball.vel.length() > 7 && !a._missT) {
     const [ax, az, bx, bz] = g.line; const mx = (ax + bx) / 2, mz = (az + bz) / 2; const inx = g.inward[0], inz = g.inward[1];
     const depthIn = -((ball.pos.x - mx) * inx + (ball.pos.z - mz) * inz); const along = Math.abs((ball.pos.x - mx) * -inz + (ball.pos.z - mz) * inx);
-    if (depthIn > BALL_R && depthIn < 2 && along < g.w / 2 + 5 && (along > g.w / 2 || ball.pos.y >= g.barY)) { a._missT = 6; if (a.id === 'stadium') playSfx(CFG.sfx.groan, 0.7); feed(g.side === 1 ? 'Just wide!' : 'Off target'); say('ohno', true); }
+    if (depthIn > BALL_R && depthIn < 2 && along < g.w / 2 + 5 && (along > g.w / 2 || ball.pos.y >= g.barY)) { a._missT = 6; if (a.big) playSfx(CFG.sfx.groan, 0.7); feed(g.side === 1 ? 'Just wide!' : 'Off target'); say('ohno', true); }
   }
   if (a._missT > 0) a._missT -= 1 / 60;
   // ball fully past the goal line, between the posts, under the bar, moving into the goal
@@ -517,47 +539,135 @@ function ballGoal(a, g, ball) {
   }
 }
 
-function playerBall(a, dt, t, input) {
-  const b = a.ball; const p = player.pos;
+// --- the TV camera: on the touchline, following the ball. The left stick then moves relative to the screen. ---
+let camTV = true;
+export function toggleMatchCam() { camTV = !camTV; showToast(camTV ? 'TV CAMERA' : 'BEHIND CAM', 1100); }
+function tvCam(a) {
+  const r = a.rect, b = a.ball, big = a.mode === 'match';
+  const [bu, bv] = rot(b.pos.x - r.x, b.pos.z - r.z, -r.ang), [pu] = rot(player.pos.x - r.x, player.pos.z - r.z, -r.ang);
+  const lim = Math.max(0, r.len / 2 - (big ? 12 : 6));
+  const fu = Math.max(-lim, Math.min(lim, bu * 0.75 + pu * 0.25));
+  const off = big ? 9.5 : 1, h = big ? 9.5 : 15;   // the cage has houses right beside it, so its camera sits high over the touchline
+  const [cx, cz] = rot(fu * 0.92, r.wid / 2 + off, r.ang), [lx, lz] = rot(fu, Math.max(-r.wid / 2, Math.min(r.wid / 2, bv)) * 0.35 - r.wid * 0.08, r.ang);
+  const [fx, fz] = rot(0, -1, r.ang); cam.yaw = Math.atan2(-fx, -fz);
+  return { x: r.x + cx, y: a.y + h, z: r.z + cz, lx: r.x + lx, ly: a.y + 0.8, lz: r.z + lz };
+}
+
+// --- player 2: a second footballer on the same screen, on either team ---
+let p2 = null;
+function syncP2(a, dt) {
+  const want = a && mp.mode !== 'off';
+  if (p2 && (!want || p2.arena !== a || p2.team !== mp.mode)) { scene.remove(p2.mesh); p2 = null; }
+  if (want && !p2) {
+    const team = mp.mode, r = a.rect; const npc = makeNpc(team === 'home' ? 'boyHome' : 'boyAway'); const mesh = new THREE.Group(); mesh.add(npc);
+    const mark = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.36, 4), new THREE.MeshBasicMaterial({ color: team === 'home' ? 0xffd83d : 0xff3b5c })); mark.rotation.x = Math.PI; mark.position.y = 1.95; mesh.add(mark);
+    const [x, z] = rot(team === 'home' ? -6 : 6, 4, r.ang);
+    p2 = { arena: a, team, who: 'p2', mesh, npc, pos: new THREE.Vector3(r.x + x, a.y, r.z + z), vel: new THREE.Vector3(), yaw: 0, kickCharge: 0, kicking: 0, lobCharge: 0, touchCool: 0, grounded: true, onPitch: true, inp: input2, mvx: 0, mvz: 1, moving: false };
+    scene.add(mesh); feed(`Player 2 joins ${team === 'home' ? a.teamHome : a.teamAway}`);
+  }
+  if (!p2) return;
+  const inp = input2, r = a.rect;
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  const wx = fx * -inp.iz + rx * inp.ix, wz = fz * -inp.iz + rz * inp.ix; const len = Math.hypot(inp.ix, inp.iz), moving = len > 0.08;
+  const speed = (inp.run ? CFG.runSpeed : CFG.walkSpeed) * (p2.kicking > 0 ? 0.5 : 1), k = Math.min(1, 36 * dt / speed);
+  p2.vel.x += ((moving ? wx * speed * Math.min(1, len * 1.2) : 0) - p2.vel.x) * k; p2.vel.z += ((moving ? wz * speed * Math.min(1, len * 1.2) : 0) - p2.vel.z) * k;
+  p2.pos.x += p2.vel.x * dt; p2.pos.z += p2.vel.z * dt;
+  let [u, v] = rot(p2.pos.x - r.x, p2.pos.z - r.z, -r.ang); const pd = a.mode === 'match' ? 4.5 : 0.6;
+  u = Math.max(-r.len / 2 - pd, Math.min(r.len / 2 + pd, u)); v = Math.max(-r.wid / 2 - pd, Math.min(r.wid / 2 + pd, v));
+  const [qx, qz] = rot(u, v, r.ang); p2.pos.x = r.x + qx; p2.pos.z = r.z + qz; p2.pos.y = groundAt(p2.pos.x, p2.pos.z).y;
+  p2.moving = moving; if (moving) { const l = Math.hypot(wx, wz) || 1; p2.mvx = wx / l; p2.mvz = wz / l; let d = Math.atan2(wx, wz) - p2.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p2.yaw += d * Math.min(1, 14 * dt); }
+  p2.kicking = Math.max(0, p2.kicking - dt);
+  p2.mesh.position.copy(p2.pos); p2.mesh.rotation.y = p2.yaw;
+  npcPlay(npc2(), Math.hypot(p2.vel.x, p2.vel.z) > 0.8 ? 'run' : 'idle'); npcUpdate(npc2(), dt);
+}
+const npc2 = () => p2.npc;
+
+// Everyone on A's side that a pass can go to: the outfield bots and the other human
+function mates(a, A) {
+  const out = a.bots.filter((q) => q.team === A.team && q.role !== 'keeper').map((q) => ({ x: q.x, z: q.z }));
+  for (const h of [player, p2]) if (h && h !== A && h.team === A.team) out.push({ x: h.pos.x, z: h.pos.z });
+  return out;
+}
+// where a kick goes: in a match, the way the stick points (or the way you face); elsewhere, facing blended with the camera
+function aimDir(A) {
+  const fx = Math.sin(A.yaw), fz = Math.cos(A.yaw);
+  if (A.onPitch) return A.moving ? [A.mvx, A.mvz] : [fx, fz];
+  let dx = fx * 0.55 + A.inp.camFx * 0.45, dz = fz * 0.55 + A.inp.camFz * 0.45; const l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l];
+}
+function lunge(A, dx, dz, dh, s) { if (A.lungeCool > 0 || dh < 1e-3) return; A.vel.x = dx / dh * s; A.vel.z = dz / dh * s; A.lungeCool = 0.7; synth('tap', 0.3); }
+
+// One human (Cam or player 2) and the ball: shoot, pass, through ball, lob, tackles, dribbling, headers
+function actorBall(a, dt, t, A) {
+  const inp = A.inp, b = a.ball, p = A.pos, fc = !!A.onPitch;
   const dx = b.pos.x - p.x, dz = b.pos.z - p.z, dh = Math.hypot(dx, dz);
   const feetY = p.y, ballH = b.pos.y - BALL_R;
-  touchCool -= dt;
-  const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
-  // charge
-  if (input.kickHeld) player.kickCharge = Math.min(1, player.kickCharge + dt * 1.4);
-  const released = input.kickReleased;
+  A.touchCool = (A.touchCool || 0) - dt; A.lungeCool = (A.lungeCool || 0) - dt;
+  const fx = Math.sin(A.yaw), fz = Math.cos(A.yaw);
+  if (inp.kickHeld) A.kickCharge = Math.min(1, A.kickCharge + dt * 1.4);
+  if (fc && inp.lobHeld) A.lobCharge = Math.min(1, (A.lobCharge || 0) + dt * 1.6);
+  const lobReleased = fc && A._lobWas && !inp.lobHeld, lobPressed = fc && inp.lobHeld && !A._lobWas; A._lobWas = !!inp.lobHeld;
   const reach = PR + BALL_R + 0.35;
-  if (released) {
-    const charge = player.kickCharge; player.kickCharge = 0; player.kicking = 0.35;
-    if (dh < reach + 0.9 && ballH - feetY < 1.4) {
-      // direction: facing, blended toward the camera's forward so you can aim with the camera
-      let dirx = fx * 0.55 + input.camFx * 0.45, dirz = fz * 0.55 + input.camFz * 0.45; const l = Math.hypot(dirx, dirz) || 1; dirx /= l; dirz /= l;
-      const speed = 7 + charge * 19;
-      const loft = ballH - feetY > 0.5 ? 0.35 : 0.08 + charge * 0.3 + (input.jumpHeld ? 0.25 : 0);
-      const curl = -input.strafe * (0.4 + charge * 0.6);
-      b.kick(_d.set(dirx, 0, dirz), speed, loft, curl, 0.15 + charge * 0.3);
-      b.lastKicker = 'cam'; b.lastTouch = t; touchCool = 0.25;
-      if (charge > 0.95 && Math.random() < 0.2) cheer(true); emit('kick');
+  const canKick = dh < reach + 0.9 && ballH - feetY < (fc ? 2.3 : 1.4);
+  const [ax, az] = aimDir(A);
+  const kicked = (cool = 0.25) => { b.lastKicker = A.who; b.lastTouch = t; A.touchCool = cool; A.kicking = 0.35; emit('kick'); };
+  // --- shoot (hold for power) ---
+  if (inp.kickReleased) {
+    const charge = A.kickCharge; A.kickCharge = 0; A.kicking = 0.35;
+    if (canKick) {
+      let dirx = ax, dirz = az, speed = 7 + charge * 19, curl = fc ? 0 : -inp.strafe * (0.4 + charge * 0.6);
+      const high = ballH - feetY > 1.0;
+      if (fc) {
+        // aim assist: a shot roughly at the goal is placed between the posts, on the side the stick leans
+        const g = a.goals.find((q) => q.side === (A.team === 'home' ? 1 : -1));
+        if (g) {
+          const [lx0, lz0, lx1, lz1] = g.line; const mx = (lx0 + lx1) / 2, mz = (lz0 + lz1) / 2; const gx = mx - p.x, gz = mz - p.z, gd = Math.hypot(gx, gz) || 1; const ux = gx / gd, uz = gz / gd;
+          const dot = ux * dirx + uz * dirz, cross = ux * dirz - uz * dirx;
+          if (dot > 0.72 && gd < 48) {
+            const lat = Math.max(-(g.w / 2 - 0.7), Math.min(g.w / 2 - 0.7, cross / dot * gd)); const tx = mx - uz * lat - p.x, tz = mz + ux * lat - p.z; const l = Math.hypot(tx, tz) || 1; dirx = tx / l; dirz = tz / l;
+            if (inp.finesse) { speed *= 0.82; curl = (lat >= 0 ? -1 : 1) * 0.9; }
+          }
+        }
+        if (high) speed = 9 + charge * 7;   // header
+      }
+      const loft = fc && high ? 0.05 : ballH - feetY > 0.5 ? 0.35 : 0.08 + charge * 0.3 + (inp.jumpHeld ? 0.25 : 0);
+      b.kick(_d.set(dirx, 0, dirz), speed, loft, curl, 0.15 + charge * 0.3); kicked();
+      if (A === player && charge > 0.95 && Math.random() < 0.2) cheer(true);
       return;
-    }
+    } else if (fc && dh < 5) lunge(A, dx, dz, dh, 11);   // without the ball: standing tackle
   }
-  if (dh < reach && ballH - feetY < 0.9 && touchCool <= 0) {
-    const hs = Math.hypot(player.vel.x, player.vel.z);
+  // --- pass / through ball: to the team-mate the stick points at ---
+  if (inp.passPressed || inp.throughPressed) {
+    if (canKick) {
+      const thr = inp.throughPressed; let best = null, bs = -1e9;
+      for (const q of mates(a, A)) { const qx = q.x - p.x, qz = q.z - p.z, qd = Math.hypot(qx, qz); if (qd < 2.5 || qd > 55) continue; const c = (qx * ax + qz * az) / qd; if (c < 0.2) continue; const sc = c * 2 - qd / 40; if (sc > bs) { bs = sc; best = q; } }
+      let tx = ax * 12, tz = az * 12;
+      if (best) { tx = best.x - p.x; tz = best.z - p.z; if (thr) { const [lx, lz] = rot((A.team === 'home' ? 1 : -1) * 8, 0, a.rect.ang); tx += lx; tz += lz; } }
+      const d = Math.hypot(tx, tz) || 1;
+      b.kick(_d.set(tx / d, 0, tz / d), Math.max(8, Math.min(23, 5.5 + d * 0.62 + (thr ? 1.5 : 0))), 0.03, 0, 0.05); kicked(0.35);
+      return;
+    } else if (fc && dh < 5) lunge(A, dx, dz, dh, 9);      // without the ball: close down and poke it away
+  }
+  // --- lob / cross (hold for distance); without the ball it is a slide tackle ---
+  if (lobReleased) { const charge = A.lobCharge || 0; A.lobCharge = 0; if (canKick) { b.kick(_d.set(ax, 0, az), 10 + charge * 12, 0.55, 0, 0.3); kicked(); return; } }
+  if (lobPressed && !canKick && dh < 7) { lunge(A, dx, dz, dh, 14); A.kicking = 0.6; }
+  // --- close control ---
+  if (dh < reach && ballH - feetY < 0.9 && A.touchCool <= 0) {
+    const hs = Math.hypot(A.vel.x, A.vel.z);
     if (hs > 0.8 && b.vel.length() < hs + 2) {
       // dribble: push the ball a little ahead of the run, with natural roll
-      const vx = player.vel.x / hs, vz = player.vel.z / hs;
+      const vx = A.vel.x / hs, vz = A.vel.z / hs;
       b.vel.set(vx * (hs * 1.08 + 0.9), 0.35, vz * (hs * 1.08 + 0.9)); b.pos.x = p.x + vx * (reach - 0.05); b.pos.z = p.z + vz * (reach - 0.05);
-      b.lastKicker = 'cam'; b.lastTouch = t; touchCool = 0.18; synth('tap', 0.4);
+      b.lastKicker = A.who; b.lastTouch = t; A.touchCool = 0.18; synth('tap', 0.4);
     } else if (b.vel.length() > 2.5 && (b.vel.x * dx + b.vel.z * dz) < 0) {
-      // ball hits Cam: cushion it down to his feet
-      b.vel.multiplyScalar(0.25); b.vel.y = 0.5; touchCool = 0.2; synth('tap', 0.5);
+      // the ball arrives: cushion it down to the feet
+      b.vel.multiplyScalar(0.25); b.vel.y = 0.5; A.touchCool = 0.2; synth('tap', 0.5);
     } else if (dh < PR + BALL_R) {
       // standing on the ball: nudge it out
       b.pos.x = p.x + dx / (dh || 1) * (PR + BALL_R + 0.02); b.pos.z = p.z + dz / (dh || 1) * (PR + BALL_R + 0.02);
     }
   }
-  // header
-  if (input.jumpPressed && !player.grounded && dh < 1.1 && ballH > 1.0 && ballH < 2.2 && t - lastHeader > 0.5) {
+  // header (Cam, jumping)
+  if (A === player && inp.jumpPressed && !player.grounded && dh < 1.1 && ballH > 1.0 && ballH < 2.2 && t - lastHeader > 0.5) {
     lastHeader = t; b.kick(_d.set(fx, 0, fz), 9, 0.2, 0, 0.1); b.vel.y = 2.5; say('ooh', true); emit('kick');
   }
 }
@@ -574,14 +684,14 @@ function updateMatch(a, dt, t) {
     if (bot.role === 'keeper') {
       const gu = bot.home[0]; tu = gu; tv = Math.max(-a.goals[0].w / 2 - 0.5, Math.min(a.goals[0].w / 2 + 0.5, bv));
       if (Math.abs(bu - gu) < 10 && Math.abs(bv) < 6) tu = gu + (gu < 0 ? 1 : -1) * Math.min(3, Math.abs(bu - gu) * 0.4);
-      speed = 6;
+      speed = bot.team === 'away' ? D().kspd : 6;
     } else {
       // the nearest outfield player on each team goes for the ball; team-mates take up a support position between the ball and the goal they attack
       const team = a.bots.filter((q) => q.team === bot.team && q.role !== 'keeper');
       let nearest = bot, nd = 1e9; for (const q of team) { const dq = Math.hypot(b.pos.x - q.x, b.pos.z - q.z); if (dq < nd) { nd = dq; nearest = q; } }
       const attackU = bot.team === 'away' ? -r.len / 2 : r.len / 2;
-      if (nearest === bot) { tu = bu; tv = bv; speed = bot.team === 'away' ? 5.6 : 5.0; }
-      else { const k = team.indexOf(bot); tu = bu + (attackU - bu) * (0.25 + 0.15 * (k % 3)); tv = bv * 0.4 + (k % 2 ? 9 : -9) * (1 + Math.floor(k / 2) * 0.6); speed = 4.2; }
+      if (nearest === bot) { tu = bu; tv = bv; speed = bot.team === 'away' ? 5.6 * D().spd : 5.0; }
+      else { const k = team.indexOf(bot); tu = bu + (attackU - bu) * (0.25 + 0.15 * (k % 3)); tv = bv * 0.4 + (k % 2 ? 9 : -9) * (1 + Math.floor(k / 2) * 0.6); speed = bot.team === 'away' ? 4.2 * D().spd : 4.2; }
       tu = Math.max(-r.len / 2 + 1, Math.min(r.len / 2 - 1, tu)); tv = Math.max(-r.wid / 2 + 1, Math.min(r.wid / 2 - 1, tv));
     }
     const ddu = tu - pu, ddv = tv - pv, dd = Math.hypot(ddu, ddv);
@@ -594,18 +704,28 @@ function updateMatch(a, dt, t) {
     // bot touches the ball
     bot.cool -= dt;
     const bd = Math.hypot(b.pos.x - bot.x, b.pos.z - bot.z);
-    if (bd < 0.45 + BALL_R + 0.1 && b.pos.y - BALL_R - a.y < 1.2 && bot.cool <= 0) {
-      bot.cool = 0.6;
+    const kr = bot.role === 'keeper' && bot.team === 'away' ? D().kreach : 0;   // a better keeper covers more of his goal
+    if (bd < 0.45 + BALL_R + 0.1 + kr && b.pos.y - BALL_R - a.y < 1.2 + kr * 1.5 && bot.cool <= 0) {
+      bot.cool = bot.team === 'away' ? D().cool : 0.6;
       if (bot.role === 'keeper') { // catch and throw out
         const outU = bot.home[0] < 0 ? 1 : -1; const [kx, kz] = rot(outU, (Math.random() - 0.5) * 0.8, r.ang); const l = Math.hypot(kx, kz) || 1;
         b.kick(_d.set(kx / l, 0, kz / l), 7.5, 0.3, 0, 0); b.lastKicker = 'keeper'; feed('Keeper saves it!'); synth('tap');
       } else {
-        // shoot toward the goal they attack (away → side -1 goal; home → side +1 goal) with a little error
-        const attackU = bot.team === 'away' ? -r.len / 2 : r.len / 2;
-        const [kx, kz] = rot(attackU - pu, (Math.random() - 0.5) * 3 - pv, r.ang); const l = Math.hypot(kx, kz) || 1;
+        // shoot at the goal they attack (away → side -1 goal; home → side +1 goal); otherwise move it on:
+        // Cam's team-mates look for Cam or player 2 further up the pitch, and a good away side passes forward too
+        const away = bot.team === 'away', dir = away ? -1 : 1, attackU = dir * r.len / 2, gw = a.goals[0].w;
         const shoot = Math.abs(attackU - pu) < r.len * 0.4;
-        b.kick(_d.set(kx / l, 0, kz / l), shoot ? 13 + Math.random() * 5 : 4.5 + Math.random() * 2, shoot ? 0.12 : 0.03, (Math.random() - 0.5) * 0.4, 0.15); b.lastKicker = 'bot';
-        if (shoot && a.id === 'stadium') feed(`${a.teamAway} shoot!`);
+        let tu = attackU, tv = (Math.random() - 0.5) * 3, sp = 4.5 + Math.random() * 2, loft = 0.03;
+        if (shoot) { sp = (away ? D().shot : 13) + Math.random() * 5; loft = 0.12; if (away) tv = (D().corner ? (Math.random() < 0.5 ? -1 : 1) * (gw / 2 - 1) : 0) + (Math.random() - 0.5) * D().err; }
+        else {
+          let to = null;
+          if (!away) { for (const h of [player, p2]) { if (!h || h.team !== 'home') continue; const [hu, hv] = rot(h.pos.x - r.x, h.pos.z - r.z, -r.ang); if (hu > pu + 2 && Math.abs(hu) < r.len / 2 && Math.abs(hv) < r.wid / 2 && (!to || hu > to[0])) to = [hu, hv]; } }
+          else if (D().pass) { for (const q of a.bots) { if (q === bot || q.team !== 'away' || q.role === 'keeper') continue; const [qu, qv] = rot(q.x - r.x, q.z - r.z, -r.ang); if (qu < pu - 4 && (!to || qu < to[0])) to = [qu, qv]; } }
+          if (to) { tu = to[0] + dir * 2; tv = to[1]; sp = Math.max(8, Math.min(20, 5.5 + Math.hypot(tu - pu, tv - pv) * 0.62)); }
+        }
+        const [kx, kz] = rot(tu - pu, tv - pv, r.ang); const l = Math.hypot(kx, kz) || 1;
+        b.kick(_d.set(kx / l, 0, kz / l), sp, loft, (Math.random() - 0.5) * 0.4, 0.15); b.lastKicker = 'bot';
+        if (shoot && a.big) feed(`${a.teamAway} shoot!`);
       }
     }
     // keep bots off Cam
@@ -660,9 +780,9 @@ function updatePenalties(a, dt, t) {
     const tv = p.dive; const nv = kv + (tv - kv) * Math.min(1, 6 * dt); const [kx, kz] = rot(r.len / 2 - 0.8, nv, r.ang); p.keeper.position.set(r.x + kx, a.y, r.z + kz); npcPlay(p.keeper, Math.abs(tv - kv) > 0.3 ? 'run' : 'idle');
     // save?
     const kd = Math.hypot(b.pos.x - p.keeper.position.x, b.pos.z - p.keeper.position.z);
-    if (kd < 1.1 && b.pos.y < a.y + 2.3 && !inGoal(a, g, b)) { b.vel.multiplyScalar(-0.25); b.vel.y = 1.5; b.lastKicker = 'bot'; p.state = 'done'; p.t = 0; p.taken.push(false); feed('SAVED by the keeper!'); say('ohno', true); if (a.id === 'stadium') playSfx(CFG.sfx.groan, 0.8); return; }
+    if (kd < 1.1 && b.pos.y < a.y + 2.3 && !inGoal(a, g, b)) { b.vel.multiplyScalar(-0.25); b.vel.y = 1.5; b.lastKicker = 'bot'; p.state = 'done'; p.t = 0; p.taken.push(false); feed('SAVED by the keeper!'); say('ohno', true); if (a.big) playSfx(CFG.sfx.groan, 0.8); return; }
     if (inGoal(a, g, b)) { p.scored++; player.goals++; addScore(300); p.state = 'done'; p.t = 0; p.taken.push(true); showToast('GOAL!!!', 1400); say('ohyeah', true); crowdCheer(a); b.vel.multiplyScalar(0.2); hud().home.textContent = p.scored; drawScreens(a, `GOAL!  ${p.scored} / 5`); return; }
-    if (p.t > 3.5 || (b.sleep > 0.5 && p.t > 1)) { p.state = 'done'; p.t = 0; p.taken.push(false); feed('Missed!'); if (a.id === 'stadium') playSfx(CFG.sfx.groan, 0.6); }
+    if (p.t > 3.5 || (b.sleep > 0.5 && p.t > 1)) { p.state = 'done'; p.t = 0; p.taken.push(false); feed('Missed!'); if (a.big) playSfx(CFG.sfx.groan, 0.6); }
     return;
   }
   if (p.state === 'done') {
