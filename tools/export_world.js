@@ -24,7 +24,9 @@ import { arenas } from '../src/football.js';
 import { interior } from '../src/interior.js';
 
 const OPT = Object.assign({ areas: null, upload: true, uploadUrl: new URL('/__export/', location.href).href, grid: 150 }, window.__exportOptions || {});
-const AREAS = CFG.worlds.filter((w) => !w.far).map((w) => ({ id: w.id, name: w.name, sub: w.sub, x: w.x, z: w.z, r: w.radius }));
+// a far world (North London Stadium, 1.5 km off the map) gets a file of its own, with its whole ground disc; world.json's
+// areas list leaves it out, so the street life stays on the map
+const AREAS = CFG.worlds.map((w) => ({ id: w.id, name: w.name, sub: w.sub, x: w.x, z: w.z, r: w.far ? 400 : w.radius, far: !!w.far }));
 const AREA_IDS = [...AREAS.map((a) => a.id), 'streets'];
 // MAT key -> texture family name, so Unreal's build script can match materials to public/textures by name
 const FAMILY = { ground: 'grass', terrace: 'facade_terrace', terraceB: 'facade_victorian', terraceC: 'facade_edwardian', shopfront: 'facade_shop', flats: 'facade_flats', terraceFar: 'facade_victorian', slateFar: 'slate' };
@@ -98,7 +100,7 @@ function skipReason(o, roots) {
   const p = o.geometry.parameters; if (p && p.width > 4000) return 'skirt';   // the void-filler plane under the map edge
   o.geometry.computeBoundingBox(); _bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
   if (_bb.min.y > 120) return 'sky';
-  const b = world.bounds; if (_bb.max.x < b.x0 - 200 || _bb.min.x > b.x1 + 200 || _bb.max.z < b.z0 - 200 || _bb.min.z > b.z1 + 200) return 'off-map';   // the shop interior room
+  const b = world.bounds; if (_bb.max.x < b.x0 - 200 || _bb.min.x > b.x1 + 200 || _bb.max.z < b.z0 - 200 || _bb.min.z > b.z1 + 200) { _bb.getCenter(_v); if (!AREAS.some((a) => a.far && Math.hypot(_v.x - a.x, _v.z - a.z) < a.r)) return 'off-map'; }   // the shop interior room
   return null;
 }
 
@@ -373,7 +375,7 @@ function buildWorldJson(files) {
   const lampPosts = world.lamps.map(([x, z]) => P3(x, terrainHeight(x, z), z));
   const shopList = shops.map((s) => ({ id: s.id, name: s.name, kind: s.kind, keeperName: s.keeperName, door: P3(s.doorX, terrainHeight(s.doorX, s.doorZ), s.doorZ), entryMat: P3(s.x, terrainHeight(s.x, s.z), s.z), keeper: P3(s.keeper.position.x, s.keeper.position.y, s.keeper.position.z), facingYaw: R2(s.keeper.rotation.y) }));
   const arenaList = arenas.map((a) => ({ id: a.id, name: a.name, mode: a.mode, pitch: { x: R2(a.rect.x), z: R2(a.rect.z), angle: R2(a.rect.ang), length: R2(a.rect.len), width: R2(a.rect.wid), y: R2(a.y) }, goals: a.goals.map((g) => ({ side: g.side, width: g.w, height: g.h, depth: g.dp, mouth: P3(g.mouth.x, g.mouth.y, g.mouth.z), inward: g.inward.map(R2), posts: g.posts.map((p) => [R2(p.x), R2(p.z)]) })) }));
-  const areas = AREAS.map((a) => ({ id: a.id, name: a.name, sub: a.sub, centre: { x: a.x, z: a.z }, groundY: R2(terrainHeight(a.x, a.z)), radius: a.r, bounds: { x0: a.x - a.r, x1: a.x + a.r, z0: a.z - a.r, z1: a.z + a.r }, file: a.id + '.glb', exported: files[a.id] || null }));
+  const areas = AREAS.filter((a) => !a.far).map((a) => ({ id: a.id, name: a.name, sub: a.sub, centre: { x: a.x, z: a.z }, groundY: R2(terrainHeight(a.x, a.z)), radius: a.r, bounds: { x0: a.x - a.r, x1: a.x + a.r, z0: a.z - a.r, z1: a.z + a.r }, file: a.id + '.glb', exported: files[a.id] || null }));
   const b = world.bounds;
   areas.push({ id: 'streets', name: 'Streets', sub: 'everything outside the four areas', centre: { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 }, groundY: R2(terrainHeight((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)), radius: null, bounds: { ...b }, file: 'streets.glb', exported: files.streets || null });
   return {

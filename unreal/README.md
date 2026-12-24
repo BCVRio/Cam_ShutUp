@@ -73,13 +73,29 @@ First run compiles shaders, so give it a few minutes. Then open Content → Nunh
 
 | Control | Action |
 | --- | --- |
-| `W A S D` / left stick | move (camera relative) |
-| `Shift` / bumpers | sprint |
-| `Space` / A | jump; jump into the ball at head height to head it where the camera looks |
-| hold `F` / mouse / X / RT, release | charge a shot; `A`/`D` or the stick while charging curls it |
-| tap `F` / X | pass to the team-mate most in front of the camera (within about 60 degrees, up to 30 m) |
-| `B` / B | call the ball to your feet |
+| `W A S D` / left stick | move (relative to the screen) |
+| `J` / A | pass to the team-mate the stick points at; without the ball, a tackle |
+| `K`, `F`, mouse / B | shoot: hold for power, release. Aimed roughly at the goal it is placed between the posts |
+| `L` / X | lob (hold for distance); without the ball, a slide tackle |
+| `I` / Y | through ball, into the space ahead of the runner |
+| `Shift` / RT | sprint |
+| `U` / RB | finesse: hold while shooting for a curled, placed shot |
+| `Space` / LB | jump; jump into the ball at head height to head it |
 | run into the ball | dribble |
+| `B` | call the ball to your feet |
+| `C` / View | TV camera on the touchline, or the camera behind Cam |
+| `V` / D-pad up | next ground: Nunhead Green, Rocco FC Stadium, North London Stadium, The Cage |
+| `O` / D-pad right | difficulty: Amateur, Professional, Legendary (remembered) |
+| `P` / D-pad left | player 2: off, on Cam's team, on the other team |
+
+Player 2 shares the screen (always the TV camera). With a second controller they use it, same buttons; without one
+they play on the keyboard: arrows move, `,` pass, `.` shoot, `/` lob, `'` through ball, right `Shift` sprint. The first
+controller is always Cam's. On Professional the other side is faster, shoots harder and passes forward; on Legendary
+it also shoots for the corner the keeper has left and its keeper covers more of the goal.
+
+Each ground is a `MatchVenue` actor that `build_green.py` places from `world.json`'s arenas; the game mode moves the two
+goals, the ball and both teams there. North London Stadium is 1.5 km north of the map and has its own export file,
+`north.glb`. A test run can start anywhere: `test_cycle.ps1 -World -SkipBuild -SkipLevel -Venue north -Difficulty 2 -Player2 2`.
 
 The match (Rocco FC v Nunhead Rovers, 3 minutes) starts on the first real kick; the referee's whistle marks
 kick-off, goals, restarts and full time. The crowd loop runs under everything, roars at a Rocco goal, groans at a
@@ -139,7 +155,7 @@ export, so the level has one pitch and two goals. Without a surveyed arena the o
 
     powershell -File unreal\test_cycle.ps1 -World
 
-builds `/Game/Nunhead/NunheadWorld` (`WORLD=1` for `build_green.py`) from the five GLBs in `unreal/exports/`: each
+builds `/Game/Nunhead/NunheadWorld` (`WORLD=1` for `build_green.py`) from the six GLBs in `unreal/exports/`: each
 file is scene-imported through Interchange, so every node keeps the export's transform (metres and Y-up become
 centimetres and Z-up on the way in), then the repeated props (house modules, garden walls, trees, lamps, parked
 cars, bins) are folded into `PropCluster` actors, one hierarchical instanced static mesh per shared mesh, which
@@ -172,7 +188,7 @@ Two commands, from the repo root:
 
 The first serves the repo on port 8000 and takes the exporter's uploads. Open http://localhost:8000/tools/export.html
 and press Export (or open `tools/export.html?auto=1`); the page loads the game in a frame, waits for the props and
-textures, walks the player over the map so every house module and modelled tree is placed, and writes the five GLBs
+textures, walks the player over the map so every house module and modelled tree is placed, and writes the six GLBs
 and the JSON (about 45 seconds, 240 MB in all). The second prints node, mesh, material and texture counts, the
 largest texture and the bounds of every file and checks the buffers line up. The GLBs are ignored by git; `world.json`
 and the tools are committed.

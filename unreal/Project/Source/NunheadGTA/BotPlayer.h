@@ -25,6 +25,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="Bot") FVector HomeSpot;
 	UPROPERTY(BlueprintReadOnly, Category="Bot") bool bDiving = false;
 	void ReturnHome();
+	void SetHome(const FVector& Spot, float Yaw);   // the match moved to another ground
+	const struct FNunheadDiff& Lvl() const;         // the other side plays at the chosen difficulty, Cam's mates as amateurs
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;

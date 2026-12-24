@@ -247,7 +247,7 @@ WORLD_LEVEL = '/Game/Nunhead/NunheadWorld'
 WORLD_DIR = '/Game/Nunhead/World'
 PROPS_DIR = '/Game/Nunhead/Props'
 PEOPLE_DIR = '/Game/Nunhead/People'
-WORLD_AREAS = [a for a in os.environ.get('WORLD_AREAS', 'nunhead,stadium,cage,park,streets').split(',') if a]
+WORLD_AREAS = [a for a in os.environ.get('WORLD_AREAS', 'nunhead,stadium,cage,park,north,streets').split(',') if a]
 WALK_SPEED = 150.0     # cm/s at which the pedestrians' walk clip plays at full weight
 
 def import_area(name):
@@ -556,10 +556,36 @@ def gameplay(placed):
         b.set_editor_property('team', team); b.set_editor_property('bot_role', role); b.set_folder_path('Nunhead/Players')
     bot(-L + 120, 0, Team.HOME, Role.KEEPER, 'Rocco_Keeper'); bot(-600 * kx, 500 * ky, Team.HOME, Role.OUTFIELD, 'Rocco_Mate1'); bot(-600 * kx, -500 * ky, Team.HOME, Role.OUTFIELD, 'Rocco_Mate2'); bot(-250 * kx, 0, Team.HOME, Role.OUTFIELD, 'Rocco_Mate3')
     bot(L - 120, 0, Team.AWAY, Role.KEEPER, 'Rovers_Keeper'); bot(400 * kx, 400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_1'); bot(400 * kx, -400 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_2'); bot(900 * kx, 700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_3'); bot(900 * kx, -700 * ky, Team.AWAY, Role.OUTFIELD, 'Rovers_4')
+    venues(P, z0, sign=1.0 if P['cy'] > 0 else -1.0)
     try:
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         world.get_world_settings().set_editor_property('default_game_mode', cls('NunheadGameMode'))
     except Exception as e: log('game mode: %s' % e)
+
+def venues(green, green_z, sign):
+    """One MatchVenue actor per pitch the match can move to (V in the game): the Green's own, then every match / cage
+    arena of world.json. Each sits on the centre spot facing the way Cam's side attacks (the arena's +u)."""
+    Venue = unreal.load_class(None, '/Script/NunheadGTA.MatchVenue')
+    if not Venue: log('venue: no MatchVenue class (old game module)'); return
+    def put(order, vid, name, away, cx, cy, z, yaw, half_len, half_wid, goal_w, goal_h):
+        v = spawn(Venue, (cx, cy, z), (0, yaw, 0), 'Venue_%d_%s' % (order, vid)); v.set_folder_path('Nunhead/Venues')
+        for k, val in (('venue_id', vid), ('display_name', name), ('home_name', 'ROCCO'), ('away_name', away), ('half_length', half_len), ('half_width', half_wid), ('goal_width', goal_w), ('goal_height', goal_h)): v.set_editor_property(k, val)
+        log('venue %s (%s): centre (%.0f, %.0f, %.0f) yaw %.1f, %.0f x %.0f m, goal %.1f m' % (vid, name, cx, cy, z, yaw, half_len / 50, half_wid / 50, goal_w / 100))
+    gw = min(500.0, (green['half_wid'] + 60) * 0.55) if green['surveyed'] else 500.0
+    put(0, 'nunhead', 'Nunhead Green', 'ROVERS', green['cx'], green['cy'], green_z, green['yaw'], green['half_len'], green['half_wid'], gw, 185.0 if green['surveyed'] else 200.0)
+    try:
+        with open(os.path.join(EXPORTS, 'world.json')) as f: arenas = json.load(f)['arenas']
+    except Exception as e: log('venue: %s' % e); return
+    names = {'north': 'NORTH LONDON'}; order = 1
+    for a in arenas:
+        if a['id'] == 'nunhead' or a['mode'] not in ('match', 'cage') or not a.get('goals'): continue
+        if a['id'] not in WORLD_AREAS: continue   # its stands were not imported
+        p = a['pitch']; cx, cy = p['x'] * 100.0, sign * p['z'] * 100.0; z = p['y'] * 100.0
+        t = ground_z(cx, cy, default=z)
+        if abs(t - z) < 150: z = t   # a trace that lands far off the pitch's own height has caught a roof
+        yaw = math.degrees(math.atan2(sign * math.sin(p['angle']), math.cos(p['angle'])))
+        g = a['goals'][0]
+        put(order, a['id'], a['name'], names.get(a['id'], 'ROVERS'), cx, cy, z, yaw, p['length'] * 50.0, p['width'] * 50.0, g['width'] * 100.0, g['height'] * 100.0); order += 1
 
 def audio():
     for n in ['yay', 'ooh', 'ohyeah', 'ohno', 'woohoo', 'ref_whistle', 'crowd_stadium_loop', 'crowd_stadium_goal', 'crowd_stadium_groan', 'crowd_kids_cheer', 'car_pass', 'cat_meow', 'pigeons']:

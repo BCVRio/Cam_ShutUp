@@ -4,7 +4,8 @@
 #   powershell -File unreal\test_cycle.ps1 -PlaySeconds 90 -SkipLevel   (reuse the saved level, just compile and play)
 #   powershell -File unreal\test_cycle.ps1 -World                        (the whole map: WORLD=1 build, NunheadWorld in the game)
 # Closes a running editor first (it holds the module DLL). Prints the game mode's log lines and the screenshot path.
-param([int]$PlaySeconds = 45, [switch]$SkipLevel, [switch]$SkipBuild, [switch]$World, [int]$Pitch = 0)
+#   -Venue north -Difficulty 2 -Player2 2     start the standalone game at a ground, a difficulty (0-2), with player 2 (1 Cam's team, 2 the other)
+param([int]$PlaySeconds = 45, [switch]$SkipLevel, [switch]$SkipBuild, [switch]$World, [int]$Pitch = 0, [string]$Venue = '', [int]$Difficulty = -1, [int]$Player2 = 0, [string]$ShotName = '')
 $ErrorActionPreference = 'Continue'
 $unreal = Split-Path -Parent $MyInvocation.MyCommand.Path
 $proj = Join-Path $unreal 'NunheadGTA\NunheadGTA.uproject'
@@ -31,10 +32,11 @@ if (-not $SkipLevel) {
 "--- standalone game for $PlaySeconds s:"
 if (Test-Path $shot) { Remove-Item $shot -Force }
 $mapArg = if ($World) { '/Game/Nunhead/NunheadWorld' } else { '/Game/Nunhead/NunheadGreen' }
-$p = Start-Process -FilePath $editor -ArgumentList "`"$proj`"", $mapArg, '-game', '-windowed', '-resx=1920', '-resy=1080', '-log', '-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotSeconds=25', "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotPitch=$Pitch" -PassThru
+$p = Start-Process -FilePath $editor -ArgumentList "`"$proj`"", $mapArg, '-game', '-windowed', '-resx=1920', '-resy=1080', '-log', '-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotSeconds=25', "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:AutoScreenshotPitch=$Pitch", "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:StartVenue=$Venue", "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:Difficulty=$Difficulty", "-ini:Game:[/Script/NunheadGTA.NunheadGameMode]:StartPlayer2=$Player2" -PassThru
 $deadline = (Get-Date).AddSeconds(180); $ok = $false
 while ((Get-Date) -lt $deadline) { Start-Sleep 5; if ($p.HasExited) { 'game exited early'; break }; if ((Test-Path $L) -and (Select-String -Path $L -Pattern 'LogNunhead: Nunhead Green\.' -Quiet)) { $ok = $true; break } }
 if ($ok) { Start-Sleep $PlaySeconds }
 Select-String -Path $L -Pattern 'LogNunhead|Bringing World|Error:|Ensure|Fatal|StreetLife' | Where-Object { $_.Line -notmatch 'LogShaderCompilers|LogTemp: Error|Error test|PixelStreaming|GetLastError|UnifiedErrorTest|FError' } | Select-Object -Last 40 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; 'game stopped' }
+if ((Test-Path $shot) -and $ShotName) { $keep = Join-Path (Split-Path -Parent $shot) $ShotName; Copy-Item $shot $keep -Force; "kept as: $keep" }
 if (Test-Path $shot) { "screenshot: $shot" } else { 'no screenshot (the game needs about 30 s to get there)' }
